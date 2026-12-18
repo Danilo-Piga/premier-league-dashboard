@@ -114,6 +114,40 @@ td.p{font-weight:800}
 .gate .kick{font:400 28px/1 Yellowtail,cursive;color:var(--red);margin:0}
 .gate h2{margin:6px 0 10px}
 .btn.solid{background:var(--red);border-color:#2b2420;color:var(--cream);box-shadow:3px 3px 0 #2b2420}
+.ars{margin-top:22px;background:var(--grain),var(--card);border:2px solid var(--ink);border-radius:4px;box-shadow:5px 5px 0 var(--ink);overflow:hidden}
+.ars-head{background:var(--grain),var(--red);color:var(--cream);padding:18px 20px;border-bottom:14px solid;border-image:repeating-conic-gradient(#2b2420 0 25%,var(--cream) 0 50%) 0 0/14px 14px 0 0 / 0 0 14px 0}
+.ars-head .kick{font:400 28px/1 Yellowtail,cursive;margin:0}
+.ars-head h2{font:400 clamp(36px,6vw,56px)/1 "Alfa Slab One",serif;margin:4px 0 6px;text-transform:none;letter-spacing:0;text-shadow:3px 3px 0 #2b2420}
+.ars-head p{margin:0;font:15px/1.4 "Special Elite",monospace}
+.ars>*:not(.ars-head){margin-left:20px;margin-right:20px}
+.ars-now{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;margin-top:16px}
+.ars-now ul{margin:0;padding-left:20px;display:grid;gap:6px}
+.ars-now h3,.ah{font:400 22px/1.1 "Alfa Slab One",serif;color:var(--red);margin:22px 0 10px}
+.ars-now h3{margin-top:4px}
+.form{margin:10px 0 0;display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.form span{display:inline-grid;place-items:center;width:28px;height:28px;border:2px solid #2b2420;font:500 14px Oswald,sans-serif;color:#2b2420}
+.fW{background:#8fb36b}.fD{background:var(--gold)}.fL{background:var(--red);color:var(--cream)!important}
+.eras{list-style:none;padding:0;display:grid;gap:0;border-left:4px solid var(--ink);margin-left:28px!important}
+.eras li{position:relative;padding:0 0 16px 18px}
+.eras li:before{content:"";position:absolute;left:-11px;top:4px;width:14px;height:14px;background:var(--red);border:2px solid var(--ink);border-radius:50%}
+.eras .yr{display:block;font:400 15px "Special Elite",monospace;color:var(--mute)}
+.eras b{font:700 18px/1.2 Oswald,sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.eras p{margin:4px 0 0;max-width:70ch}
+.troph{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+.troph div{border:2px solid var(--ink);background:var(--bg);padding:12px 14px;display:grid;gap:2px}
+.troph .n{font:400 48px/1 "Alfa Slab One",serif;color:var(--gold);text-shadow:2px 2px 0 var(--ink)}
+.troph b{font:700 16px Oswald,sans-serif;text-transform:uppercase}
+.troph small{color:var(--mute);font-size:13px}
+.legends{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
+.legends div{border-top:4px solid var(--red);background:var(--bg);padding:10px 12px}
+.legends b{font:700 18px Oswald,sans-serif;text-transform:uppercase;display:block}
+.legends small{font:13px "Special Elite",monospace;color:var(--mute)}
+.legends p{margin:6px 0 0;font-size:15px}
+.lingo{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr);gap:6px 14px}
+.lingo dt{font-weight:600}.lingo dd{margin:0}
+@media(max-width:560px){.lingo{grid-template-columns:1fr}.lingo dd{margin-bottom:6px}}
+.ars .news{margin-bottom:20px}
+.ars>.lingo:last-child{margin-bottom:20px}
 details.basics{background:var(--card);border:2px solid var(--ink);border-radius:4px;padding:12px 16px;margin-top:30px}
 details.basics summary{font-weight:600;cursor:pointer;min-height:32px}
 details.basics dl{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:6px 14px;margin:10px 0 0}
@@ -159,6 +193,7 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 40px}
 <nav><div class="wrap">
   <button class="tab" id="t-all" aria-pressed="true">All matches</button>
   <button class="tab" id="t-mine" aria-pressed="false">My teams only</button>
+  <a class="tab" href="#arsenal" style="text-decoration:none;display:inline-flex;align-items:center">Arsenal</a>
   <span class="stamp" id="stamp">Loading…</span>
 </div></nav>
 <main class="wrap" id="main"><p class="empty">Loading the latest matches…</p></main>
@@ -182,7 +217,9 @@ const safe=u=>/^https:\/\//.test(u||'')?u:'';
 const KEY='pl-dash-follow';
 let follow=[];try{follow=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(follow))}catch(e){}};
-let onlyMine=false,teams=[],events=[],table=[],news=[],timer=null;
+let onlyMine=false,teams=[],events=[],table=[],news=[],ars={sched:[],news:[]},timer=null;
+const ARS='359';
+try{if(localStorage.getItem(KEY)===null){follow=[ARS];save()}}catch(e){}
 try{onlyMine=localStorage.getItem(KEY+'-mine')==='1'}catch(e){}
 
 let DESK=null,MODE='web',nTmp=0,TMP='/tmp';
@@ -216,7 +253,9 @@ const fmtTime=d=>d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'
 async function load(){
   $('stamp').textContent='Updating…';
   try{
-    const [base,sj,nj]=await Promise.all([getJSON(API+'scoreboard'),getJSON('https://site.api.espn.com/apis/v2/sports/soccer/eng.1/standings').catch(()=>null),getJSON(API+'news').catch(()=>null)]);
+    const [base,sj,nj,as,an]=await Promise.all([getJSON(API+'scoreboard'),getJSON('https://site.api.espn.com/apis/v2/sports/soccer/eng.1/standings').catch(()=>null),getJSON(API+'news').catch(()=>null),getJSON(API+'teams/'+ARS+'/schedule').catch(()=>null),getJSON(API+'news?team='+ARS).catch(()=>null)]);
+    if(as)ars.sched=(as.events||[]).map(parse);
+    if(an)ars.news=(an.articles||[]).map(a=>({h:a.headline,d:a.description,web:safe(a.links?.web?.href),img:safe(a.images?.[0]?.url)})).filter(a=>a.web);
     if(sj)table=(sj.children?.[0]?.standings?.entries||[]).map(x=>{const g=n=>x.stats?.find(s=>s.name===n)?.displayValue??'';return{id:x.team?.id,name:x.team?.shortDisplayName||x.team?.displayName,logo:safe(x.team?.logos?.[0]?.href),zone:x.note?.description||'',rank:+g('rank'),p:g('gamesPlayed'),w:g('wins'),d:g('ties'),l:g('losses'),gd:g('pointDifferential'),pts:+g('points')}}).sort((a,b)=>a.rank-b.rank);
     if(nj)news=(nj.articles||[]).map(a=>({h:a.headline,d:a.description,web:safe(a.links?.web?.href),img:safe(a.images?.[0]?.url),pub:a.published?new Date(a.published):null})).filter(a=>a.web);
     if(table.length)teams=table.map(t=>({id:t.id,name:t.name,short:t.name,logo:t.logo})).sort((a,b)=>a.name.localeCompare(b.name));
@@ -242,7 +281,7 @@ async function load(){
 
 function parse(e){
   const c=e.competitions[0];
-  const side=h=>{const x=c.competitors.find(t=>t.homeAway===h);return{id:x.team.id,name:x.team.shortDisplayName||x.team.displayName,logo:safe(x.team.logo),score:x.score,win:x.winner}};
+  const side=h=>{const x=c.competitors.find(t=>t.homeAway===h);return{id:x.team.id,name:x.team.shortDisplayName||x.team.displayName,logo:safe(x.team.logo),score:typeof x.score==='object'?(x.score?.displayValue??''):x.score,win:x.winner}};
   const home=side('home'),away=side('away');
   const goals=(c.details||[]).filter(d=>d.scoringPlay).map(d=>({team:d.team?.id,who:d.athletesInvolved?.[0]?.shortName||d.athletesInvolved?.[0]?.displayName||'Goal',min:d.clock?.displayValue||'',pen:d.penaltyKick,og:d.ownGoal}));
   const st=c.status?.type||e.status.type;
@@ -277,7 +316,7 @@ function render(){
   const live=list.filter(e=>e.state==='in');
   const done=list.filter(e=>e.state==='post').reverse();
   const up=list.filter(e=>e.state==='pre');
-  let h=onlyMine?'':brief()+talk();
+  let h=onlyMine?'':brief()+arsenal()+talk();
   if(onlyMine&&!follow.length)h='<p class="empty">You’re not following any teams yet. Use “Follow teams” above.</p>';
   if(live.length)h+=`<h2><span class="dot"></span>Live now</h2><div class="grid">${live.sort(favFirst).map(card).join('')}</div>`;
   h+=`<h2>Latest results</h2>${done.length?group(done):'<p class="empty">No recent results.</p>'}`;
@@ -356,6 +395,63 @@ function talk(){
   <tr><td>A controversial call</td><td>“VAR is ruining the flow of the game.”</td><td>Almost every fan agrees, whoever they support.</td></tr>
   <tr><td>You get caught out</td><td>“Honestly, I’ve been so busy I’ve barely kept up. Fill me in.”</td><td>Disarms them and makes them eager to catch you up.</td></tr>
   </tbody></table></section>`;
+}
+const ARS_ERAS=[
+ ['1886','Born in a weapons factory','Workers at the Royal Arsenal munitions factory in Woolwich, south-east London, start a team. That’s where the name, the cannon on the badge and the nickname “the Gunners” come from.'],
+ ['1913','The move north','The club moves across the Thames to Highbury in north London, right on Tottenham’s doorstep. Spurs fans have never forgiven it, and some still call Arsenal “Woolwich”.'],
+ ['1919','Never been relegated since','Arsenal are controversially voted into the top division in 1919 and have never left. No club has been in the top flight longer.'],
+ ['1925–34','Herbert Chapman','A visionary manager who modernised football: numbered shirts, floodlights, red shirts with white sleeves, and he even got the local Tube station renamed “Arsenal”. His team won Arsenal’s first trophies, and the club went on to win five league titles in the 1930s.'],
+ ['1971','The first Double','Under Bertie Mee, Arsenal win the league and the FA Cup in the same season. Local lad Charlie George scores the Cup final winner and lies flat on the Wembley turf to celebrate.'],
+ ['1986–95','George Graham: “1-0 to the Arsenal”','Built around a famously stubborn defence led by captain Tony Adams. In 1989 Michael Thomas scores in the last minute at Liverpool to win the title on the final night, one of the most dramatic moments in English football.'],
+ ['1996–2018','Arsène Wenger','The Frenchman changes everything: diet, style and foreign stars. Doubles in 1998 and 2002, seven FA Cups, and in 2003-04 “the Invincibles” go the whole league season unbeaten, something no one has done since. The club moves to the Emirates Stadium in 2006.'],
+ ['2005–14','The lean years','No trophies for nine years while the new stadium is paid off and star players are sold. Fans still bring this up.'],
+ ['2019–now','Mikel Arteta','A former Arsenal captain takes over. FA Cup in 2020, then three second places in a row (2023, 2024, 2025). In 2025-26 Arsenal finally win the Premier League again, their first title in 22 years, and reach the Champions League final, losing to PSG on penalties.']
+];
+const ARS_TROPHIES=[['14','League titles','1931, 1933, 1934, 1935, 1938, 1948, 1953, 1971, 1989, 1991, 1998, 2002, 2004, 2026'],['14','FA Cups','A record. Most recently 2014, 2015, 2017 and 2020'],['2','League Cups','1987 and 1993'],['2','European trophies','Fairs Cup 1970, Cup Winners’ Cup 1994. Never won the Champions League: finals lost in 2006 and 2026']];
+const ARS_LEGENDS=[
+ ['Thierry Henry','Striker, 1999–2007','Arsenal’s record goalscorer with 228 goals. Has a statue outside the Emirates. If in doubt, say “Henry was the best player in Premier League history” and most Gooners will nod.'],
+ ['Dennis Bergkamp','Forward, 1995–2006','Dutch genius famous for impossible touches. Nicknamed “the Non-Flying Dutchman” because he refused to fly.'],
+ ['Tony Adams','Defender and captain, 1983–2002','“Mr Arsenal”. A one-club man who captained title winners in three different decades.'],
+ ['Ian Wright','Striker, 1991–98','Joyful, loud goal machine from south London, now a TV pundit. Was the club’s record scorer until Henry.'],
+ ['Patrick Vieira','Midfielder and captain, 1996–2005','Captain of the Invincibles. His battles with Manchester United’s Roy Keane are legendary.'],
+ ['Cliff Bastin','Winger, 1929–46','Chapman-era star whose club scoring record lasted more than 50 years.'],
+ ['Liam Brady','Midfielder, 1973–80','Irish playmaker with a wand of a left foot, hero of the 1979 FA Cup win.'],
+ ['Bukayo Saka','Winger, 2018–now','Today’s hero. Came through Arsenal’s Hale End academy, just up the road from Leyton, and became a 2025-26 title winner.']
+];
+const ARS_LINGO=[['Gooners','What Arsenal fans call themselves.'],['COYG','“Come On You Gunners”, the classic cheer.'],['The North London derby','Arsenal v Tottenham, the biggest game of the season for fans.'],['St Totteringham’s Day','The day it becomes impossible for Spurs to finish above Arsenal. Gooners celebrate it.'],['The Invincibles','The 2003-04 team that went 38 league games unbeaten.'],['The Emirates','Arsenal’s home since 2006, near Holloway Road and Arsenal Tube stations. Highbury was the old ground.']];
+function arsenal(){
+  const t=table.find(x=>x.id===ARS);
+  const played=(ars.sched.length?ars.sched:events.filter(e=>e.home.id===ARS||e.away.id===ARS)).filter(e=>e.state==='post').sort((a,b)=>a.date-b.date);
+  const res=e=>{const us=e.home.id===ARS?e.home:e.away,them=us===e.home?e.away:e.home;const r=+us.score>+them.score?'W':+us.score<+them.score?'L':'D';return{r,us,them,home:us===e.home}};
+  const form=played.slice(-5).map(res);
+  const last=played[played.length-1];
+  const nxt=events.filter(e=>e.state==='pre'&&(e.home.id===ARS||e.away.id===ARS)).sort((a,b)=>a.date-b.date)[0];
+  const live=events.find(e=>e.state==='in'&&(e.home.id===ARS||e.away.id===ARS));
+  const lines=[];
+  if(t){const second=table.find(x=>x.rank===(t.rank===1?2:1));const gap=t.pts-(second?.pts||0);
+    lines.push(t.rank===1?`<b>Top of the league</b>, ${gap>0?`${gap} point${gap>1?'s':''} clear of ${esc(second.name)}`:`level on points with ${esc(second.name)}`}. The champions are defending their title.`:`<b>${t.rank}${['st','nd','rd'][t.rank-1]||'th'} in the league</b> on ${t.pts} points, ${Math.abs(gap)} behind leaders ${esc(second?.name||'')}.`)}
+  if(live){const x=res(live);lines.unshift(`<b>Playing right now:</b> ${esc(live.home.name)} ${esc(live.home.score)}–${esc(live.away.score)} ${esc(live.away.name)} (${esc(live.clock)}).`)}
+  if(last){const x=res(last);lines.push(`<b>Last game:</b> ${x.r==='W'?'won':x.r==='L'?'lost':'drew'} ${esc(x.us.score)}–${esc(x.them.score)} ${x.home?'at home to':'away at'} ${esc(x.them.name)}.${last.story?' '+esc(last.story):''}`)}
+  if(nxt){const them=nxt.home.id===ARS?nxt.away:nxt.home;lines.push(`<b>Next game:</b> ${nxt.home.id===ARS?'home to':'away at'} ${esc(them.name)}, ${esc(nxt.date.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'}))} at ${esc(fmtTime(nxt.date))}.`)}
+  const say=[];
+  if(last){const x=res(last);say.push(x.r==='W'?'“Good three points at the weekend. The champions are looking sharp.”':x.r==='L'?'“Bad result, that. Arteta will have to sort it out.”':'“A draw. Fine, but champions need to be winning those.”')}
+  if(t&&t.rank===1)say.push('“Can anyone actually stop Arsenal this year?”');
+  say.push('“Saka’s been unreal for years, hasn’t he?”','“Do you think we can finally win the Champions League?”');
+  return `<section class="ars" id="arsenal">
+  <div class="ars-head"><p class="kick">your club</p><h2>The Arsenal</h2><p>North London’s club, founded 1886. Nicknamed the Gunners, fans are Gooners. Champions of England 2025-26.</p></div>
+  <div class="ars-now"><div><h3>Right now</h3><ul>${lines.map(l=>`<li>${l}</li>`).join('')||'<li>Live info loads with the scores.</li>'}</ul>
+   ${form.length?`<p class="form">Last ${form.length} league games: ${form.map(x=>`<span class="f${x.r}" title="${esc(x.us.score)}–${esc(x.them.score)} v ${esc(x.them.name)}">${x.r}</span>`).join('')}</p>`:''}</div>
+   <div><h3>Say this to a Gooner today</h3><ul>${say.map(l=>`<li>${l}</li>`).join('')}</ul></div></div>
+  <h3 class="ah">The story so far</h3>
+  <ol class="eras">${ARS_ERAS.map(([y,h,d])=>`<li><span class="yr">${y}</span><b>${h}</b><p>${d}</p></li>`).join('')}</ol>
+  <h3 class="ah">Trophy cabinet</h3>
+  <div class="troph">${ARS_TROPHIES.map(([n,l,d])=>`<div><span class="n">${n}</span><b>${l}</b><small>${d}</small></div>`).join('')}</div>
+  <h3 class="ah">Legends to know</h3>
+  <div class="legends">${ARS_LEGENDS.map(([n,r,d])=>`<div><b>${n}</b><small>${r}</small><p>${d}</p></div>`).join('')}</div>
+  <h3 class="ah">Arsenal words</h3>
+  <dl class="lingo">${ARS_LINGO.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>
+  ${ars.news.length?`<h3 class="ah">Latest Arsenal news</h3><div class="news">${ars.news.map(a=>`<a href="${esc(a.web)}" target="_blank" rel="noopener">${a.img?`<img data-src="${esc(a.img)}" alt="" loading="lazy">`:'<span></span>'}<span><b>${esc(a.h)}</b><small>${esc(a.d)}</small></span></a>`).join('')}</div>`:''}
+  </section>`;
 }
 const BASICS=`<details class="basics"><summary>Football basics: the words people use</summary><dl>
 <dt>The season</dt><dd>20 teams each play 38 games, August to May. Win = 3 points, draw = 1, loss = 0. Most points at the end wins the league.</dd>
