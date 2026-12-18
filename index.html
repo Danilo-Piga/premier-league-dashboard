@@ -116,6 +116,10 @@ td.p{font-weight:800}
 .btn.solid{background:var(--red);border-color:#2b2420;color:var(--cream);box-shadow:3px 3px 0 #2b2420}
 .ars{margin-top:22px;background:var(--grain),var(--card);border:2px solid var(--ink);border-radius:4px;box-shadow:5px 5px 0 var(--ink);overflow:hidden}
 .ars-head{background:var(--grain),var(--red);color:var(--cream);padding:18px 20px;border-bottom:14px solid;border-image:repeating-conic-gradient(#2b2420 0 25%,var(--cream) 0 50%) 0 0/14px 14px 0 0 / 0 0 14px 0}
+.ctabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.ctab{border:2px solid #2b2420;background:var(--cream);color:#2b2420;border-radius:4px;padding:8px 14px;min-height:44px;font:500 15px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.04em;box-shadow:3px 3px 0 #2b2420}
+.ctab[aria-pressed=true]{background:var(--gold)}
+.ctab:focus-visible{outline:3px solid var(--cream);outline-offset:2px}
 .ars-head .kick{font:400 28px/1 Yellowtail,cursive;margin:0}
 .ars-head h2{font:400 clamp(36px,6vw,56px)/1 "Alfa Slab One",serif;margin:4px 0 6px;text-transform:none;letter-spacing:0;text-shadow:3px 3px 0 #2b2420}
 .ars-head p{margin:0;font:15px/1.4 "Special Elite",monospace}
@@ -193,7 +197,7 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 40px}
 <nav><div class="wrap">
   <button class="tab" id="t-all" aria-pressed="true">All matches</button>
   <button class="tab" id="t-mine" aria-pressed="false">My teams only</button>
-  <a class="tab" href="#arsenal" style="text-decoration:none;display:inline-flex;align-items:center">Arsenal</a>
+  <a class="tab" href="#arsenal" style="text-decoration:none;display:inline-flex;align-items:center">Clubs</a>
   <span class="stamp" id="stamp">Loading…</span>
 </div></nav>
 <main class="wrap" id="main"><p class="empty">Loading the latest matches…</p></main>
@@ -217,7 +221,7 @@ const safe=u=>/^https:\/\//.test(u||'')?u:'';
 const KEY='pl-dash-follow';
 let follow=[];try{follow=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(follow))}catch(e){}};
-let onlyMine=false,teams=[],events=[],table=[],news=[],ars={sched:[],news:[]},timer=null;
+let onlyMine=false,teams=[],events=[],table=[],news=[],timer=null;
 const ARS='359';
 try{if(localStorage.getItem(KEY)===null){follow=[ARS];save()}}catch(e){}
 try{onlyMine=localStorage.getItem(KEY+'-mine')==='1'}catch(e){}
@@ -253,9 +257,7 @@ const fmtTime=d=>d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'
 async function load(){
   $('stamp').textContent='Updating…';
   try{
-    const [base,sj,nj,as,an]=await Promise.all([getJSON(API+'scoreboard'),getJSON('https://site.api.espn.com/apis/v2/sports/soccer/eng.1/standings').catch(()=>null),getJSON(API+'news').catch(()=>null),getJSON(API+'teams/'+ARS+'/schedule').catch(()=>null),getJSON(API+'news?team='+ARS).catch(()=>null)]);
-    if(as)ars.sched=(as.events||[]).map(parse);
-    if(an)ars.news=(an.articles||[]).map(a=>({h:a.headline,d:a.description,web:safe(a.links?.web?.href),img:safe(a.images?.[0]?.url)})).filter(a=>a.web);
+    const [base,sj,nj]=await Promise.all([getJSON(API+'scoreboard'),getJSON('https://site.api.espn.com/apis/v2/sports/soccer/eng.1/standings').catch(()=>null),getJSON(API+'news').catch(()=>null),loadClub(clubSel)]);
     if(sj)table=(sj.children?.[0]?.standings?.entries||[]).map(x=>{const g=n=>x.stats?.find(s=>s.name===n)?.displayValue??'';return{id:x.team?.id,name:x.team?.shortDisplayName||x.team?.displayName,logo:safe(x.team?.logos?.[0]?.href),zone:x.note?.description||'',rank:+g('rank'),p:g('gamesPlayed'),w:g('wins'),d:g('ties'),l:g('losses'),gd:g('pointDifferential'),pts:+g('points')}}).sort((a,b)=>a.rank-b.rank);
     if(nj)news=(nj.articles||[]).map(a=>({h:a.headline,d:a.description,web:safe(a.links?.web?.href),img:safe(a.images?.[0]?.url),pub:a.published?new Date(a.published):null})).filter(a=>a.web);
     if(table.length)teams=table.map(t=>({id:t.id,name:t.name,short:t.name,logo:t.logo})).sort((a,b)=>a.name.localeCompare(b.name));
@@ -316,7 +318,7 @@ function render(){
   const live=list.filter(e=>e.state==='in');
   const done=list.filter(e=>e.state==='post').reverse();
   const up=list.filter(e=>e.state==='pre');
-  let h=onlyMine?'':brief()+arsenal()+talk();
+  let h=onlyMine?'':brief()+club()+talk();
   if(onlyMine&&!follow.length)h='<p class="empty">You’re not following any teams yet. Use “Follow teams” above.</p>';
   if(live.length)h+=`<h2><span class="dot"></span>Live now</h2><div class="grid">${live.sort(favFirst).map(card).join('')}</div>`;
   h+=`<h2>Latest results</h2>${done.length?group(done):'<p class="empty">No recent results.</p>'}`;
@@ -396,7 +398,9 @@ function talk(){
   <tr><td>You get caught out</td><td>“Honestly, I’ve been so busy I’ve barely kept up. Fill me in.”</td><td>Disarms them and makes them eager to catch you up.</td></tr>
   </tbody></table></section>`;
 }
-const ARS_ERAS=[
+const CLUBS={
+'359':{name:'Arsenal',title:'The Arsenal',kick:'north london',intro:'Founded 1886. Nicknamed the Gunners, fans are Gooners. Champions of England 2025-26.',fan:'Gooner',
+ eras:[
  ['1886','Born in a weapons factory','Workers at the Royal Arsenal munitions factory in Woolwich, south-east London, start a team. That’s where the name, the cannon on the badge and the nickname “the Gunners” come from.'],
  ['1913','The move north','The club moves across the Thames to Highbury in north London, right on Tottenham’s doorstep. Spurs fans have never forgiven it, and some still call Arsenal “Woolwich”.'],
  ['1919','Never been relegated since','Arsenal are controversially voted into the top division in 1919 and have never left. No club has been in the top flight longer.'],
@@ -405,10 +409,9 @@ const ARS_ERAS=[
  ['1986–95','George Graham: “1-0 to the Arsenal”','Built around a famously stubborn defence led by captain Tony Adams. In 1989 Michael Thomas scores in the last minute at Liverpool to win the title on the final night, one of the most dramatic moments in English football.'],
  ['1996–2018','Arsène Wenger','The Frenchman changes everything: diet, style and foreign stars. Doubles in 1998 and 2002, seven FA Cups, and in 2003-04 “the Invincibles” go the whole league season unbeaten, something no one has done since. The club moves to the Emirates Stadium in 2006.'],
  ['2005–14','The lean years','No trophies for nine years while the new stadium is paid off and star players are sold. Fans still bring this up.'],
- ['2019–now','Mikel Arteta','A former Arsenal captain takes over. FA Cup in 2020, then three second places in a row (2023, 2024, 2025). In 2025-26 Arsenal finally win the Premier League again, their first title in 22 years, and reach the Champions League final, losing to PSG on penalties.']
-];
-const ARS_TROPHIES=[['14','League titles','1931, 1933, 1934, 1935, 1938, 1948, 1953, 1971, 1989, 1991, 1998, 2002, 2004, 2026'],['14','FA Cups','A record. Most recently 2014, 2015, 2017 and 2020'],['2','League Cups','1987 and 1993'],['2','European trophies','Fairs Cup 1970, Cup Winners’ Cup 1994. Never won the Champions League: finals lost in 2006 and 2026']];
-const ARS_LEGENDS=[
+ ['2019–now','Mikel Arteta','A former Arsenal captain takes over. FA Cup in 2020, then three second places in a row (2023, 2024, 2025). In 2025-26 Arsenal finally win the Premier League again, their first title in 22 years, and reach the Champions League final, losing to PSG on penalties.']],
+ trophies:[['14','League titles','1931, 1933, 1934, 1935, 1938, 1948, 1953, 1971, 1989, 1991, 1998, 2002, 2004, 2026'],['14','FA Cups','A record. Most recently 2014, 2015, 2017 and 2020'],['2','League Cups','1987 and 1993'],['2','European trophies','Fairs Cup 1970, Cup Winners’ Cup 1994. Never won the Champions League: finals lost in 2006 and 2026']],
+ legends:[
  ['Thierry Henry','Striker, 1999–2007','Arsenal’s record goalscorer with 228 goals. Has a statue outside the Emirates. If in doubt, say “Henry was the best player in Premier League history” and most Gooners will nod.'],
  ['Dennis Bergkamp','Forward, 1995–2006','Dutch genius famous for impossible touches. Nicknamed “the Non-Flying Dutchman” because he refused to fly.'],
  ['Tony Adams','Defender and captain, 1983–2002','“Mr Arsenal”. A one-club man who captained title winners in three different decades.'],
@@ -416,41 +419,121 @@ const ARS_LEGENDS=[
  ['Patrick Vieira','Midfielder and captain, 1996–2005','Captain of the Invincibles. His battles with Manchester United’s Roy Keane are legendary.'],
  ['Cliff Bastin','Winger, 1929–46','Chapman-era star whose club scoring record lasted more than 50 years.'],
  ['Liam Brady','Midfielder, 1973–80','Irish playmaker with a wand of a left foot, hero of the 1979 FA Cup win.'],
- ['Bukayo Saka','Winger, 2018–now','Today’s hero. Came through Arsenal’s Hale End academy, just up the road from Leyton, and became a 2025-26 title winner.']
-];
-const ARS_LINGO=[['Gooners','What Arsenal fans call themselves.'],['COYG','“Come On You Gunners”, the classic cheer.'],['The North London derby','Arsenal v Tottenham, the biggest game of the season for fans.'],['St Totteringham’s Day','The day it becomes impossible for Spurs to finish above Arsenal. Gooners celebrate it.'],['The Invincibles','The 2003-04 team that went 38 league games unbeaten.'],['The Emirates','Arsenal’s home since 2006, near Holloway Road and Arsenal Tube stations. Highbury was the old ground.']];
-function arsenal(){
-  const t=table.find(x=>x.id===ARS);
-  const played=(ars.sched.length?ars.sched:events.filter(e=>e.home.id===ARS||e.away.id===ARS)).filter(e=>e.state==='post').sort((a,b)=>a.date-b.date);
-  const res=e=>{const us=e.home.id===ARS?e.home:e.away,them=us===e.home?e.away:e.home;const r=+us.score>+them.score?'W':+us.score<+them.score?'L':'D';return{r,us,them,home:us===e.home}};
+ ['Bukayo Saka','Winger, 2018–now','Today’s hero. Came through Arsenal’s Hale End academy, just up the road from Leyton, and became a 2025-26 title winner.']],
+ lingo:[['Gooners','What Arsenal fans call themselves.'],['COYG','“Come On You Gunners”, the classic cheer.'],['The North London derby','Arsenal v Tottenham, the biggest game of the season for fans.'],['St Totteringham’s Day','The day it becomes impossible for Spurs to finish above Arsenal. Gooners celebrate it.'],['The Invincibles','The 2003-04 team that went 38 league games unbeaten.'],['The Emirates','Arsenal’s home since 2006, near Holloway Road and Arsenal Tube stations. Highbury was the old ground.']],
+ say:['“Saka’s been unreal for years, hasn’t he?”','“Do you think we can finally win the Champions League?”','“Winning the league after 22 years must have felt incredible.”']},
+'367':{name:'Tottenham',title:'Tottenham Hotspur',kick:'north london',intro:'Founded 1882. Known as Spurs, the cockerel on the badge. Fans sing “Come On You Spurs”. Europa League winners 2025.',fan:'Spurs fan',
+ eras:[
+ ['1882','Schoolboys in Tottenham','A group of local schoolboys start Hotspur FC, named after Harry Hotspur, a rebellious nobleman in Shakespeare. The cockerel on the badge is a nod to his fighting spurs.'],
+ ['1901','The non-league giant-killers','Spurs win the FA Cup while still outside the Football League. No non-league club has done it since.'],
+ ['1958–74','Bill Nicholson’s glory years','The club’s greatest manager. In 1960-61 Spurs win the league and FA Cup Double, the first of the 20th century. In 1963 they become the first British club to win a European trophy.'],
+ ['1980s','Hoddle, Ardiles and the cup years','A stylish side wins FA Cups in 1981 and 1982 (Ricky Villa’s famous solo goal) and the UEFA Cup in 1984.'],
+ ['1991','Gazza and Lineker','Paul Gascoigne’s wonder free-kick against Arsenal in the semi-final leads to an eighth FA Cup.'],
+ ['2014–19','Pochettino and Kane','Harry Kane becomes a goal machine and Spurs challenge for titles, reach the 2019 Champions League final (lost to Liverpool) and move into the new Tottenham Hotspur Stadium.'],
+ ['2008–25','The long wait','After the 2008 League Cup, Spurs go 17 years without a trophy. “Spursy” becomes slang for falling short when it matters.'],
+ ['2025','Bilbao','Ange Postecoglou’s team beats Manchester United 1-0 in the Europa League final. Captain Son Heung-min lifts the trophy, then Postecoglou is sacked weeks later after a poor league season.'],
+ ['2025–26','The great escape','Thomas Frank is sacked in February, interim Igor Tudor lasts only seven games, and Roberto De Zerbi arrives in March. Spurs survive relegation on the final day, finishing 17th.']],
+ trophies:[['2','League titles','1951 and 1961'],['8','FA Cups','1901, 1921, 1961, 1962, 1967, 1981, 1982, 1991'],['4','League Cups','1971, 1973, 1999, 2008'],['4','European trophies','Cup Winners’ Cup 1963, UEFA Cup 1972 and 1984, Europa League 2025']],
+ legends:[
+ ['Jimmy Greaves','Striker, 1961–70','A goal-poaching genius with 266 goals for Spurs, the record for over 50 years.'],
+ ['Harry Kane','Striker, 2009–23','Academy boy who broke Greaves’ record with 280 goals, then left for Bayern Munich without winning a trophy at Spurs.'],
+ ['Danny Blanchflower','Midfielder and captain, 1954–64','Captain of the 1961 Double side. His line “the game is about glory” is part of club folklore.'],
+ ['Glenn Hoddle','Midfielder, 1975–87','The most gifted English passer of his generation. Later managed Spurs and England.'],
+ ['Ossie Ardiles','Midfielder, 1978–88','Argentine World Cup winner whose arrival in 1978 shocked English football.'],
+ ['Paul Gascoigne','Midfielder, 1988–92','“Gazza”: the 1991 FA Cup run was his, though he was injured in the final.'],
+ ['Ledley King','Defender and captain, 1999–2012','One-club man so good that Thierry Henry called him the best defender he faced.'],
+ ['Son Heung-min','Forward, 2015–25','South Korean superstar, loved by everyone. Captain when Spurs finally won the Europa League.']],
+ lingo:[['COYS','“Come On You Spurs”.'],['Lilywhites','An old nickname, from the white shirts.'],['Spursy','Rival fans’ word for bottling a big moment. Don’t say it to a Spurs fan.'],['The North London derby','Spurs v Arsenal. Spurs fans want to beat Arsenal more than anyone.'],['“To dare is to do”','The club motto.'],['The Lane','White Hart Lane, the old ground, replaced in 2019 by the Tottenham Hotspur Stadium on the same spot.']],
+ say:['“At least you’ve got that Europa League trophy now, nobody can take Bilbao away.”','“Do you think De Zerbi is the right man?”','“Last season was stressful, wasn’t it?”']},
+'363':{name:'Chelsea',title:'Chelsea',kick:'west london',intro:'Founded 1905 at Stamford Bridge. Known as the Blues. Two-time European champions and Club World Cup winners 2025.',fan:'Chelsea fan',
+ eras:[
+ ['1905','A club for a stadium','Businessman Gus Mears owns Stamford Bridge and, when Fulham turn down his offer to play there, starts his own club instead.'],
+ ['1955','First title','After 50 years of mostly underachieving, Chelsea win their first league title.'],
+ ['1970','King’s Road swagger','The fashionable 1960s and 70s side of Osgood and Hudson wins the FA Cup in 1970 and the Cup Winners’ Cup in 1971.'],
+ ['1980s','Hard times','Debts, relegation and the threat of losing Stamford Bridge. Chelsea nearly go out of business.'],
+ ['1996–2003','The foreign revolution','Ruud Gullit, Gianfranco Zola and Gianluca Vialli bring style and cups: the FA Cup in 1997 and the Cup Winners’ Cup in 1998.'],
+ ['2003','Abramovich arrives','Russian billionaire Roman Abramovich buys the club and spends huge sums. José Mourinho, “the Special One”, wins back-to-back titles in 2005 and 2006.'],
+ ['2012 and 2021','Kings of Europe','Didier Drogba wins the 2012 Champions League final in Munich on penalties. In 2021 Chelsea beat Manchester City to win it again.'],
+ ['2022–now','New owners, endless change','Abramovich is forced to sell after Russia’s invasion of Ukraine. The new American owners spend over £1bn on young players and change managers often. Chelsea win the Conference League and Club World Cup in 2025, then finish 10th in 2025-26 with three managers. Xabi Alonso is now in charge.']],
+ trophies:[['6','League titles','1955, 2005, 2006, 2010, 2015, 2017'],['8','FA Cups','1970, 1997, 2000, 2007, 2009, 2010, 2012, 2018'],['5','League Cups','1965, 1998, 2005, 2007, 2015'],['7','European trophies','Champions League 2012 and 2021, Europa League 2013 and 2019, Conference League 2025, Cup Winners’ Cup 1971 and 1998']],
+ legends:[
+ ['Frank Lampard','Midfielder, 2001–14','Chelsea’s record goalscorer with 211 goals, from midfield. Later managed the club twice.'],
+ ['John Terry','Defender and captain, 1998–2017','“Captain, Leader, Legend”, as the banner says. Lifted five league titles.'],
+ ['Didier Drogba','Striker, 2004–12 and 2014–15','The big-game player. Scored in four FA Cup finals and won the 2012 Champions League.'],
+ ['Gianfranco Zola','Forward, 1996–2003','Tiny Italian magician, voted Chelsea’s greatest player by fans.'],
+ ['Petr Čech','Goalkeeper, 2004–15','Record-breaking keeper who wore a rugby-style helmet after a fractured skull.'],
+ ['Peter Osgood','Striker, 1964–74 and 1978–79','“The King of Stamford Bridge”, hero of the 1970 FA Cup.'],
+ ['Eden Hazard','Winger, 2012–19','Belgian dribbler who won two titles before leaving for Real Madrid.'],
+ ['Cole Palmer','Forward, 2023–now','Today’s star. Cool as ice from the penalty spot, hence the shivering celebration.']],
+ lingo:[['The Blues','The main nickname, from the royal blue shirts.'],['The Pensioners','The old nickname, after the Chelsea Pensioners, retired soldiers who live nearby.'],['The Bridge','Stamford Bridge, home since 1905.'],['“The Special One”','José Mourinho, the manager who made Chelsea a superpower.'],['“Blue is the Colour”','The club’s famous 1972 song.'],['Rivals','Spurs, Arsenal and neighbours Fulham, plus an old grudge with Leeds.']],
+ say:['“What a rollercoaster it is at Chelsea, three managers in one season.”','“Can Xabi Alonso finally bring some stability?”','“Cole Palmer is a joy to watch.”']},
+'364':{name:'Liverpool',title:'Liverpool',kick:'merseyside',intro:'Founded 1892. Known as the Reds. Six-time European champions, 20 league titles, anthem “You’ll Never Walk Alone”.',fan:'Liverpool fan',
+ eras:[
+ ['1892','Born from a row','Everton leave Anfield in a dispute over rent, so the ground’s owner starts a new club to play there: Liverpool.'],
+ ['1959–74','Bill Shankly','A Scottish visionary takes over a second-division club and builds a powerhouse. He creates the “boot room” of coaches and turns Anfield’s Kop into the loudest stand in England.'],
+ ['1974–90','The dynasty','Bob Paisley wins three European Cups, then Joe Fagan and Kenny Dalglish keep winning. Liverpool dominate English and European football for nearly two decades.'],
+ ['1989','Hillsborough','97 Liverpool fans die in a crush at the FA Cup semi-final in Sheffield. Decades of campaigning by families proved the fans were not to blame. It is never a subject for banter.'],
+ ['1990–2019','The 30-year wait','No league title for three decades, though there are cups. In 2005 Steven Gerrard’s team come from 3-0 down at half-time to beat AC Milan in the Champions League final in Istanbul.'],
+ ['2015–24','Jürgen Klopp','The charismatic German wins the Champions League in 2019 and finally the Premier League in 2020, playing “heavy metal football”.'],
+ ['2024–26','Slot’s high and low','Arne Slot wins the league in his first season (2024-25). The club is devastated by the death of forward Diogo Jota in July 2025. Despite record spending, 2025-26 brings a fifth-place finish, Slot is sacked, and Mohamed Salah leaves.'],
+ ['2026–now','Andoni Iraola','The Spaniard, formerly of Bournemouth, is appointed in June 2026 to rebuild.']],
+ trophies:[['20','League titles','Joint record with Man United. Most recently 1990, 2020 and 2025'],['8','FA Cups','1965, 1974, 1986, 1989, 1992, 2001, 2006, 2022'],['10','League Cups','A record. Most recently 2022 and 2024'],['9','European trophies','European Cup or Champions League 1977, 1978, 1981, 1984, 2005, 2019, plus UEFA Cup 1973, 1976, 2001']],
+ legends:[
+ ['Kenny Dalglish','Forward and manager, 1977–91','“King Kenny”, perhaps the greatest Liverpool player, then title-winning manager.'],
+ ['Steven Gerrard','Midfielder and captain, 1998–2015','Local hero who dragged the team to the 2005 Champions League in Istanbul. Never won the league, which rivals mention.'],
+ ['Ian Rush','Striker, 1980–87 and 1988–96','The club’s record goalscorer with 346 goals.'],
+ ['Mohamed Salah','Forward, 2017–26','The Egyptian King. Over 250 goals and two league titles before leaving in 2026.'],
+ ['Virgil van Dijk','Defender and captain, 2018–now','The giant Dutch centre-back who transformed the team.'],
+ ['John Barnes','Winger, 1987–97','Dazzling winger of the last title team before the 30-year wait.'],
+ ['Kevin Keegan','Forward, 1971–77','Twice European Footballer of the Year, star of the first European Cup win.'],
+ ['Jamie Carragher','Defender, 1996–2013','One-club Scouser, now a well-known TV pundit.']],
+ lingo:[['YNWA','“You’ll Never Walk Alone”, the anthem sung before every home game.'],['The Kop','The famous home end at Anfield.'],['“This is Anfield”','The sign above the tunnel that players touch on the way out.'],['The Merseyside derby','Liverpool v Everton, the local rivalry.'],['Man United','Liverpool’s biggest rivals: the two most successful English clubs.'],['Istanbul','Shorthand for the 2005 comeback. Liverpool fans love to talk about it.']],
+ say:['“Big rebuild at Anfield this season, isn’t it?”','“How do you think Iraola’s getting on?”','“Must be strange without Salah after all those years.”']}
+};
+const CLUB_ORDER=['359','367','363','364'];
+let clubSel='359',clubData={};
+try{clubSel=localStorage.getItem(KEY+'-club')||'359'}catch(e){}
+if(!CLUBS[clubSel])clubSel='359';
+async function loadClub(id){
+  const [sc,nw]=await Promise.all([getJSON(API+'teams/'+id+'/schedule').catch(()=>null),getJSON(API+'news?team='+id).catch(()=>null)]);
+  clubData[id]={sched:sc?(sc.events||[]).map(parse):[],news:nw?(nw.articles||[]).map(a=>({h:a.headline,d:a.description,web:safe(a.links?.web?.href),img:safe(a.images?.[0]?.url)})).filter(a=>a.web):[]};
+}
+function club(){
+  const id=clubSel,C=CLUBS[id],cd=clubData[id]||{sched:[],news:[]};
+  const t=table.find(x=>x.id===id);
+  const played=(cd.sched.length?cd.sched:events.filter(e=>e.home.id===id||e.away.id===id)).filter(e=>e.state==='post').sort((a,b)=>a.date-b.date);
+  const res=e=>{const us=e.home.id===id?e.home:e.away,them=us===e.home?e.away:e.home;const r=+us.score>+them.score?'W':+us.score<+them.score?'L':'D';return{r,us,them,home:us===e.home}};
   const form=played.slice(-5).map(res);
   const last=played[played.length-1];
-  const nxt=events.filter(e=>e.state==='pre'&&(e.home.id===ARS||e.away.id===ARS)).sort((a,b)=>a.date-b.date)[0];
-  const live=events.find(e=>e.state==='in'&&(e.home.id===ARS||e.away.id===ARS));
+  const nxt=events.filter(e=>e.state==='pre'&&(e.home.id===id||e.away.id===id)).sort((a,b)=>a.date-b.date)[0];
+  const live=events.find(e=>e.state==='in'&&(e.home.id===id||e.away.id===id));
+  const ord=n=>n+(['st','nd','rd'][n-1]||'th');
   const lines=[];
-  if(t){const second=table.find(x=>x.rank===(t.rank===1?2:1));const gap=t.pts-(second?.pts||0);
-    lines.push(t.rank===1?`<b>Top of the league</b>, ${gap>0?`${gap} point${gap>1?'s':''} clear of ${esc(second.name)}`:`level on points with ${esc(second.name)}`}. The champions are defending their title.`:`<b>${t.rank}${['st','nd','rd'][t.rank-1]||'th'} in the league</b> on ${t.pts} points, ${Math.abs(gap)} behind leaders ${esc(second?.name||'')}.`)}
-  if(live){const x=res(live);lines.unshift(`<b>Playing right now:</b> ${esc(live.home.name)} ${esc(live.home.score)}–${esc(live.away.score)} ${esc(live.away.name)} (${esc(live.clock)}).`)}
+  if(t){const lead=table.find(x=>x.rank===1),second=table.find(x=>x.rank===2);
+    if(t.rank===1){const gap=t.pts-(second?.pts||0);lines.push(`<b>Top of the league</b>, ${gap>0?`${gap} point${gap>1?'s':''} clear of ${esc(second.name)}`:`level on points with ${esc(second.name)}`}.`)}
+    else lines.push(`<b>${ord(t.rank)} in the league</b> on ${t.pts} points, ${lead.pts-t.pts} behind leaders ${esc(lead.name)}.${t.rank>=18?' That’s the relegation zone.':''}`)}
+  if(live)lines.unshift(`<b>Playing right now:</b> ${esc(live.home.name)} ${esc(live.home.score)}–${esc(live.away.score)} ${esc(live.away.name)} (${esc(live.clock)}).`);
   if(last){const x=res(last);lines.push(`<b>Last game:</b> ${x.r==='W'?'won':x.r==='L'?'lost':'drew'} ${esc(x.us.score)}–${esc(x.them.score)} ${x.home?'at home to':'away at'} ${esc(x.them.name)}.${last.story?' '+esc(last.story):''}`)}
-  if(nxt){const them=nxt.home.id===ARS?nxt.away:nxt.home;lines.push(`<b>Next game:</b> ${nxt.home.id===ARS?'home to':'away at'} ${esc(them.name)}, ${esc(nxt.date.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'}))} at ${esc(fmtTime(nxt.date))}.`)}
+  if(nxt){const them=nxt.home.id===id?nxt.away:nxt.home;lines.push(`<b>Next game:</b> ${nxt.home.id===id?'home to':'away at'} ${esc(them.name)}, ${esc(nxt.date.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'}))} at ${esc(fmtTime(nxt.date))}.`)}
   const say=[];
-  if(last){const x=res(last);say.push(x.r==='W'?'“Good three points at the weekend. The champions are looking sharp.”':x.r==='L'?'“Bad result, that. Arteta will have to sort it out.”':'“A draw. Fine, but champions need to be winning those.”')}
-  if(t&&t.rank===1)say.push('“Can anyone actually stop Arsenal this year?”');
-  say.push('“Saka’s been unreal for years, hasn’t he?”','“Do you think we can finally win the Champions League?”');
+  if(last){const x=res(last);say.push(x.r==='W'?'“Good win at the weekend. Things looking up?”':x.r==='L'?'“Bad result, that. What went wrong?”':'“A draw. Happy with a point, or two dropped?”')}
+  if(t&&t.rank===1)say.push(`“Can anyone actually stop ${esc(C.name)} this year?”`);
+  say.push(...C.say);
+  const tabs=CLUB_ORDER.map(k=>`<button class="ctab" data-club="${k}" aria-pressed="${k===id}">${esc(CLUBS[k].name)}</button>`).join('');
   return `<section class="ars" id="arsenal">
-  <div class="ars-head"><p class="kick">your club</p><h2>The Arsenal</h2><p>North London’s club, founded 1886. Nicknamed the Gunners, fans are Gooners. Champions of England 2025-26.</p></div>
+  <div class="ars-head"><div class="ctabs" role="group" aria-label="Choose a club">${tabs}</div><p class="kick">${C.kick}</p><h2>${C.title}</h2><p>${C.intro}</p></div>
   <div class="ars-now"><div><h3>Right now</h3><ul>${lines.map(l=>`<li>${l}</li>`).join('')||'<li>Live info loads with the scores.</li>'}</ul>
    ${form.length?`<p class="form">Last ${form.length} league games: ${form.map(x=>`<span class="f${x.r}" title="${esc(x.us.score)}–${esc(x.them.score)} v ${esc(x.them.name)}">${x.r}</span>`).join('')}</p>`:''}</div>
-   <div><h3>Say this to a Gooner today</h3><ul>${say.map(l=>`<li>${l}</li>`).join('')}</ul></div></div>
+   <div><h3>Say this to a ${C.fan} today</h3><ul>${say.map(l=>`<li>${l}</li>`).join('')}</ul></div></div>
   <h3 class="ah">The story so far</h3>
-  <ol class="eras">${ARS_ERAS.map(([y,h,d])=>`<li><span class="yr">${y}</span><b>${h}</b><p>${d}</p></li>`).join('')}</ol>
+  <ol class="eras">${C.eras.map(([y,h,d])=>`<li><span class="yr">${y}</span><b>${h}</b><p>${d}</p></li>`).join('')}</ol>
   <h3 class="ah">Trophy cabinet</h3>
-  <div class="troph">${ARS_TROPHIES.map(([n,l,d])=>`<div><span class="n">${n}</span><b>${l}</b><small>${d}</small></div>`).join('')}</div>
+  <div class="troph">${C.trophies.map(([n,l,d])=>`<div><span class="n">${n}</span><b>${l}</b><small>${d}</small></div>`).join('')}</div>
   <h3 class="ah">Legends to know</h3>
-  <div class="legends">${ARS_LEGENDS.map(([n,r,d])=>`<div><b>${n}</b><small>${r}</small><p>${d}</p></div>`).join('')}</div>
-  <h3 class="ah">Arsenal words</h3>
-  <dl class="lingo">${ARS_LINGO.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>
-  ${ars.news.length?`<h3 class="ah">Latest Arsenal news</h3><div class="news">${ars.news.map(a=>`<a href="${esc(a.web)}" target="_blank" rel="noopener">${a.img?`<img data-src="${esc(a.img)}" alt="" loading="lazy">`:'<span></span>'}<span><b>${esc(a.h)}</b><small>${esc(a.d)}</small></span></a>`).join('')}</div>`:''}
+  <div class="legends">${C.legends.map(([n,r,d])=>`<div><b>${n}</b><small>${r}</small><p>${d}</p></div>`).join('')}</div>
+  <h3 class="ah">${esc(C.name)} words</h3>
+  <dl class="lingo">${C.lingo.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>
+  ${cd.news.length?`<h3 class="ah">Latest ${esc(C.name)} news</h3><div class="news">${cd.news.map(a=>`<a href="${esc(a.web)}" target="_blank" rel="noopener">${a.img?`<img data-src="${esc(a.img)}" alt="" loading="lazy">`:'<span></span>'}<span><b>${esc(a.h)}</b><small>${esc(a.d)}</small></span></a>`).join('')}</div>`:''}
   </section>`;
 }
 const BASICS=`<details class="basics"><summary>Football basics: the words people use</summary><dl>
@@ -519,7 +602,7 @@ const setTab=m=>{onlyMine=m;$('t-mine').setAttribute('aria-pressed',m);$('t-all'
 $('t-all').onclick=()=>setTab(false);
 $('t-mine').onclick=()=>setTab(true);
 $('refresh').onclick=load;
-$('main').onclick=ev=>{const b=ev.target.closest('.hl');if(b)openVideos(b.dataset.ev);const m=ev.target.closest('.more');if(m){const k=m.dataset.k,l=k==='pivot'?window.__piv:TALK[k].l,el=$('ln-'+k),cur=el.textContent;let n;do{n='“'+pick(l)+'”'}while(n===cur&&l.length>1);el.textContent=n}};
+$('main').onclick=ev=>{const ct=ev.target.closest('.ctab');if(ct){clubSel=ct.dataset.club;try{localStorage.setItem(KEY+'-club',clubSel)}catch(e){};const y=scrollY;const go=()=>{render();scrollTo(0,y)};if(clubData[clubSel])go();else{render();scrollTo(0,y);loadClub(clubSel).then(go)}return}const b=ev.target.closest('.hl');if(b)openVideos(b.dataset.ev);const m=ev.target.closest('.more');if(m){const k=m.dataset.k,l=k==='pivot'?window.__piv:TALK[k].l,el=$('ln-'+k),cur=el.textContent;let n;do{n='“'+pick(l)+'”'}while(n===cur&&l.length>1);el.textContent=n}};
 $('mine').onclick=ev=>{
   if(ev.target.closest('#addt')){$('tq').value='';renderPicks();$('pickdlg').showModal();$('tq').focus();return}
   if(ev.target.closest('.chip'))setTab(true);
