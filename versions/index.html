@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Version history · Premier League dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Oswald:wght@500;700&family=Yellowtail&family=Special+Elite&family=Barlow:wght@400;500;600&family=Archivo:wght@500;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#efe6d2;--card:#f7f1e3;--ink:#2b2420;--mute:#6f6458;--red:#e5614a;--blue:#3a6fb0;--gold:#c79a2a;--swiss:#20b15a;--cream:#f4ecd8;--r:14px;--dots:radial-gradient(rgba(43,36,32,.11) 1px,transparent 1.4px) 0 0/5px 5px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--dots),var(--red);color:var(--cream);position:relative}
+header:after{content:"";display:block;height:14px;background:repeating-conic-gradient(#2b2420 0 25%,var(--cream) 0 50%) 0 0/14px 14px}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px;padding:34px 0 26px;align-items:end}
+.kick{font:400 32px/1 Yellowtail,cursive;margin:0}
+h1{font:400 clamp(40px,7vw,72px)/1 "Alfa Slab One",serif;margin:4px 0 10px;text-shadow:3px 3px 0 #2b2420}
+.sub{margin:0;font:16px/1.45 "Special Elite",monospace;max-width:60ch}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);border:2px solid var(--cream);border-radius:10px;overflow:hidden}
+.stats div{padding:12px 14px;border-left:2px solid var(--cream)}.stats div:first-child{border-left:0}
+.stats b{display:block;font:900 clamp(34px,5vw,52px)/1 Archivo,sans-serif;letter-spacing:-.03em}
+.stats small{font:500 12px Oswald,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.back{display:inline-block;margin-top:14px;color:var(--cream);font:500 13px Oswald,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+main{padding:30px 0 60px}
+.how{margin-top:24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-bottom:30px}
+.how div{background:#2b2420;color:var(--cream);border-radius:var(--r);padding:14px 16px}
+.how b{display:block;font:800 18px Archivo,sans-serif;margin-bottom:4px}
+.how p{margin:0;font-size:15px;opacity:.9}
+.build{display:grid;grid-template-columns:120px minmax(0,1fr);gap:22px;padding:28px 0;border-top:2px solid var(--ink)}
+.bn{position:sticky;top:16px;align-self:start;display:grid;justify-items:start;gap:8px}
+.circ{width:96px;height:96px;border-radius:50%;background:var(--swiss);display:grid;place-items:center;align-content:center;line-height:.9}
+.circ small{font:500 11px Oswald,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.circ b{font:900 46px Archivo,sans-serif;letter-spacing:-.04em}
+.build.now .circ{background:var(--red);color:var(--cream)}
+.date{font:500 12px Oswald,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.code{font:13px "Special Elite",monospace;color:var(--mute)}
+.btxt h2{font:900 clamp(24px,3vw,34px)/1.05 Archivo,sans-serif;letter-spacing:-.02em;margin:0 0 8px}
+.btxt ul{margin:0 0 16px;padding-left:20px;display:grid;gap:4px;max-width:80ch}
+.tag{display:inline-block;background:var(--ink);color:var(--cream);border-radius:20px;padding:1px 10px;font:500 11px Oswald,sans-serif;letter-spacing:.1em;text-transform:uppercase;margin:0 6px 8px 0}
+.shots{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,.8fr) minmax(0,2.2fr);gap:12px;align-items:start}
+.shots figure{margin:0;border:2px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--card);box-shadow:3px 3px 0 var(--ink)}
+.shots button{display:block;border:0;padding:0;background:none;width:100%;cursor:zoom-in}
+.shots img{display:block;width:100%;height:auto;aspect-ratio:var(--ar);object-fit:cover;object-position:top}
+.shots figcaption{font:500 11px Oswald,sans-serif;letter-spacing:.1em;text-transform:uppercase;padding:5px 9px;border-top:2px solid var(--ink)}
+.pre{background:var(--card);border:2px dashed var(--ink);border-radius:var(--r);padding:16px 18px}
+@media(max-width:760px){.hgrid{grid-template-columns:1fr}.build{grid-template-columns:1fr}.bn{position:static;grid-auto-flow:column;align-items:center}.circ{width:72px;height:72px}.circ b{font-size:34px}.shots{grid-template-columns:1fr 1fr}.shots figure:last-child{grid-column:1/-1}}
+dialog{border:0;padding:0;background:transparent;max-width:96vw;max-height:94vh}
+dialog::backdrop{background:rgba(29,25,21,.88)}
+dialog img{display:block;max-width:96vw;max-height:88vh;border-radius:10px}
+dialog p{color:var(--cream);font:500 13px Oswald,sans-serif;letter-spacing:.08em;text-transform:uppercase;text-align:center;margin:8px 0 0}
+.build{opacity:0;transform:translateY(20px);transition:opacity .6s,transform .7s cubic-bezier(.2,.8,.2,1)}
+.build.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.build{opacity:1;transform:none;transition:none}}
+@media print{header{print-color-adjust:exact;-webkit-print-color-adjust:exact}.build{opacity:1;transform:none;break-inside:avoid}.bn{position:static}.back,.how{display:none}}
+footer{color:var(--mute);font-size:13px;padding:10px 0 40px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="hgrid">
+    <div>
+      <p class="kick">the making of</p>
+      <h1>Version history</h1>
+      <p class="sub">Every build of the Premier League dashboard, from the first live scores to the poster redesign. Each one is shown on desktop and on a phone, with the feature it added.</p>
+      <a class="back" href="../">← Back to the dashboard</a>
+    </div>
+    <div class="stats" id="stats"></div>
+  </div>
+</div></header>
+<main class="wrap">
+  <div class="how">
+    <div><b>Same data, every build</b><p>Each screenshot uses the same sample week of results, so you can compare designs fairly.</p></div>
+    <div><b>Click to enlarge</b><p>Tap any screenshot to see it full size.</p></div>
+    <div><b>Save as a PDF</b><p>Use your browser’s Print, then “Save as PDF”, to keep this as a case study document.</p></div>
+  </div>
+  <div id="builds"></div>
+</main>
+<footer class="wrap">Screenshots are taken from each build’s code in the site’s GitHub history.</footer>
+<dialog id="lb"><img id="lbi" alt=""><p id="lbc"></p></dialog>
+<script>
+const BUILDS=[
+ {n:9,date:'2026-12-20',time:'21:25',title:'Build numbers and this version history',tags:['Process'],notes:['A build number in the footer of every page, linking here.','This version history page, with screenshots of every build.','Removed the Matchday moments panel from the home page.'],feature:'Footer build badge'},
+ {n:8,date:'2026-12-20',time:'21:05',code:'c070b48',title:'Swiss style, illustrations and stadiums',tags:['Design','Illustration'],notes:['Upcoming fixtures became Swiss departures-board cards with a sequential intro animation.','Flat player illustrations in club kits, and engraved-style stadium drawings on the club pages.','A Swiss station clock showing your team’s next kick-off.','Contrast fixes: white crests on clashing colours, stat bars on a cream panel, darker pitch hatching.'],feature:'Stadium drawing on a club page'},
+ {n:7,date:'2026-12-20',time:'20:41',code:'b923d18',title:'Poster redesign and motion',tags:['Design','Motion'],notes:['Score cards split in the two clubs’ colours, with huge numbers, possession, a hatched pitch and stat bars.','Flat coral poster header with a swinging pennant.','Motion: cards rise into view, scores roll up, the pitch wipes across and the bars grow.','Animated pitch diagrams on the Rules page.'],feature:'Split-colour score card'},
+ {n:6,date:'2026-12-20',time:'20:29',code:'a3389ff',title:'The Rules page',tags:['Content'],notes:['A Rules page in plain English: the basics, officials, offside, fouls and cards, restarts, squads, how the league works and recent rule changes.','Checked against the IFAB Laws of the Game 2026/27 and the Premier League’s 2026/27 rules.'],feature:'Rules page'},
+ {n:5,date:'2026-12-20',time:'20:13',code:'ffae52b',title:'White Spurs crest in dark mode',tags:['Fix'],notes:['The Spurs cockerel switches to its white version on dark backgrounds, so it no longer disappears.'],feature:'League table in dark mode'},
+ {n:4,date:'2026-12-20',time:'20:01',code:'d714315',title:'Pages and a catch-up for your teams',tags:['Structure','Design'],notes:['Clubs and Talk football moved to their own pages, and the Clubs link always works.','A “Your teams” catch-up card for every team you follow.','The league table beside the 30-second catch-up.','Coming up shown before Latest results.','Slightly rounded cards across the site.'],feature:'Talk football page'},
+ {n:3,date:'2026-12-18',time:'12:37',code:'8dc973b',title:'Club tabs',tags:['Content'],notes:['Tabs for Tottenham, Chelsea and Liverpool beside Arsenal, each with history, trophies, legends, lingo and live news.'],feature:'Club tabs'},
+ {n:2,date:'2026-12-18',time:'12:18',code:'83798c5',title:'The Arsenal section',tags:['Content'],notes:['Arsenal’s live league position, form and next game.','Club history, trophy cabinet, legends and the latest Arsenal news.'],feature:'Arsenal section'},
+ {n:1,date:'2026-12-17',time:'15:14',code:'cde542e',title:'Live on the web',tags:['Launch'],notes:['Live scores, results, highlights and the league table from ESPN, with teams you can follow.','Catch up in 30 seconds, a plain-English summary of the league.','Talk football: observe, bluff, pivot, with a cheat sheet.','The vintage football poster look.'],feature:'Talk football section'}
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=d=>new Date(d+'T12:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+const days=Math.round((new Date(BUILDS[0].date)-new Date(BUILDS[BUILDS.length-1].date))/864e5)+1;
+document.getElementById('stats').innerHTML=`<div><b>${BUILDS.length}</b><small>Builds</small></div><div><b>${days}</b><small>Days</small></div><div><b>${BUILDS.reduce((a,b)=>a+b.notes.length,0)}</b><small>Changes</small></div>`;
+const img=(n,t,ar,cap)=>`<figure><button type="button" data-full="img/build-${n}-${t}.jpg" data-cap="Build ${n} · ${esc(cap)}"><img src="img/build-${n}-${t}.jpg" alt="Build ${n}, ${esc(cap)}" loading="lazy" style="--ar:${ar}"></button><figcaption>${esc(cap)}</figcaption></figure>`;
+document.getElementById('builds').innerHTML=BUILDS.map((b,i)=>`<section class="build${i===0?' now':''}" id="build-${b.n}">
+  <div class="bn"><div class="circ"><small>Build</small><b>${b.n}</b></div><span class="date">${fmt(b.date)} · ${b.time}</span>${b.code?`<span class="code">${b.code}</span>`:''}</div>
+  <div class="btxt">${b.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}<h2>${esc(b.title)}</h2><ul>${b.notes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+  <div class="shots">${img(b.n,'desktop','1280/1700','Desktop')}${img(b.n,'phone','390/1500','Phone')}${img(b.n,'feature','auto',b.feature)}</div></div></section>`).join('')+
+  `<section class="build in" style="opacity:1;transform:none"><div class="bn"><div class="circ" style="background:var(--card);border:2px dashed var(--ink)"><small>Build</small><b>0</b></div><span class="date">Before 17 Dec 2026</span></div><div class="btxt"><span class="tag">Before GitHub</span><h2>The first drafts</h2><div class="pre">Before the site went live on GitHub Pages, the dashboard was a single file you opened on your computer and then a Claude artifact. Those early drafts weren’t saved in the site’s history, so they have no screenshots here.</div></div></section>`;
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.08});
+document.querySelectorAll('.build').forEach(el=>io.observe(el));
+const lb=document.getElementById('lb');
+document.addEventListener('click',e=>{const b=e.target.closest('[data-full]');if(b){document.getElementById('lbi').src=b.dataset.full;document.getElementById('lbc').textContent=b.dataset.cap;lb.showModal();return}if(e.target===lb||e.target.closest('dialog'))lb.close()});
+addEventListener('beforeprint',()=>document.querySelectorAll('.build').forEach(el=>el.classList.add('in')));
+</script>
+</body>
+</html>

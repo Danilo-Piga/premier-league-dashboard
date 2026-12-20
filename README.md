@@ -211,6 +211,20 @@ Fonts come from Google Fonts. Cards have ink outlines, offset shadows and rounde
 
 ---
 
+## Builds and version history
+
+Every release has a build number, shown in a badge at the bottom of every page. The badge links to the **[version history](https://danilo-piga.github.io/premier-league-dashboard/versions/)**, a visual timeline of every build. Each build has desktop, phone and feature screenshots, plus a plain-English list of what changed. You can print the page or save it as a PDF to use as a case study.
+
+To release a new build:
+
+1. Bump `BUILD` near the top of the script in `index.html`.
+2. Add an entry to the `BUILDS` list in `versions/index.html`.
+3. Save its screenshots as `versions/img/build-N-desktop.jpg`, `build-N-phone.jpg` and `build-N-feature.jpg`.
+
+Screenshots use the same sample week of data, so the builds compare fairly. Git keeps every version too: each commit's `index.html` is that build's full code.
+
+---
+
 ## Known limits
 
 - **Data timing:** scores, clips and stories come from ESPN. They can lag by a minute or two, and highlight clips appear a little after full time.
