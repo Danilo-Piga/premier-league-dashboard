@@ -195,6 +195,12 @@ A monthly check (on the 1st of each month) reviews each club's static history fo
 | Typewriter text | Special Elite |
 | Body text | Barlow |
 
+| Scoreboard numbers and headings | Archivo (900) |
+
+**Score cards** borrow from minimalist infographic match posters. Each card is split down the middle in the two teams' colours, with huge score numerals, goalscorers under each name, a possession bar, a hatched pitch showing who had more of the ball, and bars for shots, shots on target and corners. Team colours are a muted, printed-ink palette in `TEAM_COL`, keyed by ESPN team id. When two teams' colours clash, the away team switches to its second colour.
+
+**Motion:** the header pennant swings in, pages fade in when you switch, and cards rise into view as you scroll. Scores roll up, the pitch hatching wipes across to the possession split, and stat bars grow. On the Rules page, animated pitch diagrams explain goals, offside, penalties, restarts and the goalkeeper's 8 seconds. They only play while on screen, and each has a Replay button. If your device asks for reduced motion, everything stays still.
+
 Fonts come from Google Fonts. Cards have ink outlines, offset shadows and rounded corners. The paper grain is an inline SVG noise texture.
 
 ---

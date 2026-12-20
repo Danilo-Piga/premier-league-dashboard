@@ -7,7 +7,7 @@
 <meta name="claude:search" content="A Premier League football dashboard with live scores, results, fixtures, the league table, news and match highlight clips. It adds plain-English talking points and an observe, bluff, pivot guide for chatting about football without following it. Styled like a vintage football poster and matchday programme.">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Oswald:wght@500;700&family=Yellowtail&family=Special+Elite&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Oswald:wght@500;700&family=Yellowtail&family=Special+Elite&family=Barlow:wght@400;500;600&family=Archivo:wght@500;800;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ece4d2,#1d1915);--card:light-dark(#f7f1e3,#28231d);--ink:light-dark(#2b2420,#f1e8d6);--mute:light-dark(#6f6458,#b7aa96);--line:light-dark(#2b242033,#f1e8d633);--red:#df5a3c;--sage:#9b9a6c;--blue:#7f9cba;--gold:#c79a2a;--cream:#f4ecd8;--pitch:var(--red);--acc:var(--gold);--live:#d63a24;--r:14px;--rs:10px;--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .25 0 0 0 0 .2 0 0 0 0 .15 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -218,20 +218,108 @@ details.basics dd{margin:0}
 .rtalk{margin:0;padding:14px 16px 14px 34px;background:var(--grain),var(--sage);color:#231e1a;border:2px solid #2b2420;border-radius:var(--r);display:grid;gap:6px;font:17px/1.4 "Special Elite",monospace}
 .rsrc{color:var(--mute);font-size:13px;margin-top:18px}
 footer{color:var(--mute);font-size:13px;padding:20px 0 40px}
+/* ===== Poster redesign: flat printed colour, halftone, big type, motion ===== */
+:root{--poster:#e5614a;--dots:radial-gradient(rgba(43,36,32,.11) 1px,transparent 1.4px) 0 0/5px 5px;--bg:light-dark(#efe6d2,#1d1915)}
+header{background:var(--dots),var(--grain),var(--poster)}
+header .wrap{position:relative}
+header:before{content:"";position:absolute;inset:10px 10px 24px;border:1.5px solid rgba(244,236,216,.55);border-radius:8px;pointer-events:none}
+.top{align-items:center}
+.ptitle{display:flex;gap:18px;align-items:center}
+.pennant{flex:none;width:74px;padding:12px 0 14px;background:#f4ecd8;color:#2b2420;clip-path:polygon(50% 0,100% 12%,100% 88%,50% 100%,0 88%,0 12%);display:grid;justify-items:center;gap:2px;text-align:center;transform-origin:50% 0;animation:swing 2.4s cubic-bezier(.3,.7,.3,1) .2s both}
+.pennant small{font:500 9px/1 Oswald,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.pennant b{font:900 30px/1 Archivo,sans-serif;letter-spacing:-.03em}
+.pennant span{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#2b2420;color:#f4ecd8;font:900 11px Archivo,sans-serif}
+@keyframes swing{0%{transform:rotate(-14deg)}35%{transform:rotate(8deg)}60%{transform:rotate(-4deg)}80%{transform:rotate(2deg)}100%{transform:none}}
+.kicker{font-size:34px}
+.pfoot{display:flex;align-items:center;gap:12px;margin:0;padding:0 0 18px;color:#f4ecd8;font:500 12px Oswald,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.pfoot i{flex:1;border-top:1.5px dashed rgba(244,236,216,.7)}
+.pfoot .scr{font:400 22px/1 Yellowtail,cursive;letter-spacing:0;text-transform:none;border-bottom:1.5px solid rgba(244,236,216,.7);padding-bottom:2px}
+@media(max-width:600px){.pennant{width:58px;padding:10px 0 12px}.pennant b{font-size:23px}.pfoot .hide-s{display:none}}
+main>h2,.tbs>h2,.ltab>h2,main>section>h2{font:900 clamp(24px,3vw,32px)/1 Archivo,sans-serif;letter-spacing:-.01em}
+main>h2:after,.tbs>h2:after,.ltab>h2:after,main>section>h2:after{content:"";flex:1;min-width:20px;border-bottom:2px dashed var(--line);transform:translateY(-4px)}
+h1{letter-spacing:-.01em}
+/* Split-colour score cards */
+.m.sc{padding:0;gap:0;border:2px solid #2b2420;border-radius:var(--r);background:var(--dots),linear-gradient(90deg,var(--h) 50%,var(--a) 50%);box-shadow:4px 4px 0 var(--ink);overflow:hidden;align-content:start}
+.m.sc.fav{outline:3px solid var(--gold);outline-offset:3px}
+.sc-top{display:grid;grid-template-columns:1fr 1fr;gap:28px;padding:10px 14px 0;font:500 12px Oswald,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.sc-top .st{color:var(--hf);display:flex;align-items:center;gap:6px}.sc-top .ven{color:var(--af);text-align:right;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc.live .sc-top .st{font-weight:700}
+.sc-main{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"th ta" "nh na";column-gap:28px;padding:8px 14px 14px}
+.sc-t{display:grid;gap:4px;align-content:start}
+.sc-t.h{grid-area:th;color:var(--hf)}.sc-t.a{grid-area:ta;color:var(--af);text-align:right;justify-items:end}
+.sc-t img{width:26px;height:26px}
+.sc-t b{font:900 clamp(18px,2vw,23px)/1.02 Archivo,sans-serif;letter-spacing:-.015em}
+.sc-g{font-size:12.5px;line-height:1.35;display:grid;opacity:.92}.sc-g em{font-style:normal;opacity:.75}
+.sc-n{overflow:hidden;padding-top:6px}
+.sc-n.h{grid-area:nh;color:var(--hf);text-align:right}.sc-n.a{grid-area:na;color:var(--af)}
+.sc-n span{display:inline-block;font:900 clamp(76px,8vw,100px)/.82 Archivo,sans-serif;letter-spacing:-.05em;transition:transform .8s cubic-bezier(.2,.9,.2,1) calc(var(--d,0ms) + 150ms)}
+.sc-n.a span{transition-delay:calc(var(--d,0ms) + 300ms)}
+.sc-n:after{content:"";display:block;height:3px;width:64%;background:currentColor;margin-top:8px}
+.sc-n.h:after{margin-left:auto}
+.rv:not(.in) .sc-n span{transform:translateY(110%)}
+.sc-v{grid-column:1/-1;text-align:center;font:400 64px/1 Yellowtail,cursive;color:#f4ecd8;text-shadow:3px 3px 0 #2b2420;padding-top:4px}
+.sc-stats{padding:0 14px 14px}
+.sc-poss{display:grid;grid-template-columns:1fr 1fr;gap:28px;font:500 12px Oswald,sans-serif;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+.sc-poss span:first-child{color:var(--hf)}.sc-poss span:last-child{color:var(--af);text-align:right}
+.sc-poss b{font:900 17px Archivo,sans-serif;letter-spacing:0;margin-left:4px}
+.pitch{display:block;width:100%;height:auto}
+.pitch .tH{transform-origin:0 0;transform-box:view-box;transition:transform 1.2s cubic-bezier(.3,.8,.2,1) calc(var(--d,0ms) + 450ms)}
+.pitch .pl{transition:transform 1.2s cubic-bezier(.3,.8,.2,1) calc(var(--d,0ms) + 450ms)}
+.rv:not(.in) .pitch .tH{transform:scaleX(var(--s0))}
+.rv:not(.in) .pitch .pl{transform:translateX(var(--dx))}
+.sc.live .pitch .pl{animation:plive 1.6s ease-in-out infinite}
+@keyframes plive{50%{opacity:.35}}
+.srs{display:grid;gap:7px;margin-top:10px}
+.sr{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;font:900 15px Archivo,sans-serif}
+.sr b:first-child{color:var(--hf)}.sr b:nth-of-type(2){color:var(--af);text-align:right}
+.sr span{background:#2b2420;color:#f4ecd8;border-radius:20px;padding:1px 9px;font:500 11px Oswald,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.sr i{grid-column:1/-1;height:8px;border:2px solid #2b2420;border-radius:6px;background:var(--a);position:relative;overflow:hidden}
+.sr i:before{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);background:var(--h);border-right:2px solid #2b2420;transition:width 1s cubic-bezier(.3,.8,.2,1) calc(var(--d,0ms) + 700ms)}
+.rv:not(.in) .sr i:before{width:50%}
+.sc-foot{background:var(--card);color:var(--ink);border-top:2px solid #2b2420;padding:10px 14px 12px;display:grid;gap:8px}
+.sc-foot .story{border:0;padding:0;margin:0}
+.sc .hl{min-height:38px}
+/* reveal on scroll */
+.rv{transition:opacity .6s ease var(--d,0ms),transform .7s cubic-bezier(.2,.8,.2,1) var(--d,0ms)}
+.rv:not(.in){opacity:0;transform:translateY(22px)}
+.still,.still *{transition:none!important}
+.pg{animation:pagein .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes pagein{from{opacity:0;transform:translateY(12px)}}
+/* team cards and club poster headers */
+.tb{border-top:8px solid var(--tc,var(--ink))}
+.ars-head{background:var(--dots),var(--grain),var(--cc,var(--red));color:var(--ccf,var(--cream));position:relative;overflow:hidden}
+.ars-head>*{position:relative}
+.ars-head .yr-big{position:absolute;right:18px;bottom:6px;margin:0;font:900 clamp(80px,15vw,170px)/.8 Archivo,sans-serif;letter-spacing:-.05em;color:transparent;-webkit-text-stroke:2px currentColor;opacity:.45;pointer-events:none}
+.ars-head .nick{display:inline-block;font:400 30px/1 Yellowtail,cursive;transform:rotate(-6deg);margin-left:6px}
+/* rule animations */
+.ranim{margin:0 0 14px;border:2px solid #2b2420;border-radius:var(--r);overflow:hidden;background:#2b2420;box-shadow:4px 4px 0 var(--ink);max-width:720px}
+.ranim svg{display:block;width:100%;height:auto}
+.ranim figcaption{background:var(--card);color:var(--ink);padding:10px 14px 12px;font-size:15px;display:grid;gap:4px;border-top:2px solid #2b2420}
+.ranim figcaption b{font:900 18px Archivo,sans-serif;letter-spacing:-.01em}
+.replay{justify-self:start;margin-top:4px;border:2px solid var(--ink);border-radius:var(--rs);background:transparent;color:var(--ink);padding:4px 12px;min-height:34px;font:500 13px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.05em}
+.replay:focus-visible{outline:3px solid var(--acc)}
+.rlay{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;align-items:start}
+.rlay .rgrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
+@media(max-width:900px){.rlay{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.rv,.rv *,.pennant,.pg{transition:none!important;animation:none!important}.rv:not(.in){opacity:1;transform:none}}
 </style>
 </head>
 <body>
 <header>
   <div class="wrap">
     <div class="top">
-      <div>
+      <div class="ptitle">
+        <div class="pennant" aria-hidden="true"><small>The</small><b>PL</b><span>26/27</span><small>matchday</small></div>
+        <div>
         <p class="kicker">the matchday</p>
         <h1>Premier League</h1>
         <p class="sub">What happened, who’s winning, and what people will be talking about.</p>
+        </div>
       </div>
       <button class="btn ghost" id="refresh">Refresh</button>
     </div>
     <div class="mine" id="mine"></div>
+    <p class="pfoot" aria-hidden="true"><span class="hide-s">Scores · Stats · Stories</span><i></i><span class="scr">this is football</span><i></i><span>Season 26/27</span></p>
   </div>
 </header>
 <nav><div class="wrap">
@@ -330,7 +418,7 @@ async function load(){
 
 function parse(e){
   const c=e.competitions[0];
-  const side=h=>{const x=c.competitors.find(t=>t.homeAway===h);return{id:x.team.id,name:x.team.shortDisplayName||x.team.displayName,logo:safe(x.team.logo),score:typeof x.score==='object'?(x.score?.displayValue??''):x.score,win:x.winner}};
+  const side=h=>{const x=c.competitors.find(t=>t.homeAway===h);return{id:x.team.id,name:x.team.shortDisplayName||x.team.displayName,logo:safe(x.team.logo),score:typeof x.score==='object'?(x.score?.displayValue??''):x.score,win:x.winner,color:x.team.color,st:Object.fromEntries((x.statistics||[]).map(z=>[z.name,z.displayValue]))}};
   const home=side('home'),away=side('away');
   const goals=(c.details||[]).filter(d=>d.scoringPlay).map(d=>({team:d.team?.id,who:d.athletesInvolved?.[0]?.shortName||d.athletesInvolved?.[0]?.displayName||'Goal',min:d.clock?.displayValue||'',pen:d.penaltyKick,og:d.ownGoal}));
   const st=c.status?.type||e.status.type;
@@ -340,17 +428,74 @@ function parse(e){
 const isFav=e=>follow.includes(e.home.id)||follow.includes(e.away.id);
 const favFirst=(a,b)=>isFav(b)-isFav(a);
 
+// Poster palette per team (ESPN id): [bg, text, away-bg, away-text]. Muted, printed-ink tones.
+const TEAM_COL={
+'359':['#d8473a','#f4ecd8','#2f3c63','#f4ecd8'],'382':['#8db6d6','#1f2b3d','#2b3a55','#f4ecd8'],'331':['#3a6fb0','#f4ecd8','#efe6cf','#3a6fb0'],
+'364':['#c63c30','#f4ecd8','#2f6f68','#f4ecd8'],'357':['#efe6cf','#2c4a8a','#2c4a8a','#e8c547'],'337':['#d8473a','#f4ecd8','#e8c547','#2b2420'],
+'361':['#2b2420','#f4ecd8','#efe6cf','#2b2420'],'306':['#e39a35','#2b2420','#2b2420','#e39a35'],'363':['#2f4f9a','#f4ecd8','#efe6cf','#2f4f9a'],
+'349':['#b8312f','#f4ecd8','#2b2420','#e65b4b'],'362':['#6b2a3f','#a9cde6','#a9cde6','#6b2a3f'],'367':['#efe6cf','#1f2b4d','#1f2b4d','#efe6cf'],
+'393':['#b5302f','#f4ecd8','#efe6cf','#b5302f'],'368':['#2b4d9a','#f4ecd8','#efe6cf','#2b4d9a'],'388':['#7fb3d8','#1f2b3d','#2b2420','#7fb3d8'],
+'366':['#c9352f','#f4ecd8','#2b2420','#f4ecd8'],'370':['#efe6cf','#2b2420','#2b2420','#efe6cf'],'384':['#3b5aa8','#f4ecd8','#c9352f','#f4ecd8'],
+'373':['#2d55a0','#f4ecd8','#efe6cf','#2d55a0'],'360':['#c63a2f','#f4ecd8','#2b2420','#e8c547'],
+'371':['#7a2b3a','#a9cde6','#a9cde6','#7a2b3a'],'380':['#e8a33a','#2b2420','#2b2420','#e8a33a'],'340':['#c63c30','#f4ecd8','#efe6cf','#c63c30'],'376':['#c63c30','#f4ecd8','#2b2420','#f4ecd8'],'375':['#2f4f9a','#f4ecd8','#efe6cf','#2f4f9a']
+};
+const hex2=h=>{h=String(h||'').replace('#','');if(h.length===3)h=[...h].map(c=>c+c).join('');const n=parseInt(h,16);return isNaN(n)||h.length!==6?null:[n>>16&255,n>>8&255,n&255]};
+const toHex=a=>'#'+a.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
+const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+const lum=a=>(.299*a[0]+.587*a[1]+.114*a[2])/255;
+function teamCol(id,espn){
+  if(TEAM_COL[id])return TEAM_COL[id];
+  const c=hex2(espn);if(!c)return ['#6f6458','#f4ecd8','#efe6cf','#2b2420'];
+  const bg=toHex(mix(c,[138,122,90],.3));return [bg,lum(hex2(bg))>.6?'#2b2420':'#f4ecd8','#efe6cf',bg];
+}
+const cdist=(a,b)=>{const x=hex2(a),y=hex2(b);return x&&y?Math.hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2]):999};
+function pairCols(e){
+  const h=teamCol(e.home.id,e.home.color),a=teamCol(e.away.id,e.away.color);
+  const H={bg:h[0],fg:h[1]};let A={bg:a[0],fg:a[1]};
+  if(cdist(H.bg,A.bg)<110)A={bg:a[2],fg:a[3]};
+  if(cdist(H.bg,A.bg)<110)A={bg:'#2b2420',fg:'#f4ecd8'};
+  return{H,A};
+}
+
+const LINES='<rect x="6" y="6" width="288" height="148"/><line x1="150" y1="6" x2="150" y2="154"/><circle cx="150" cy="80" r="22"/><circle cx="150" cy="80" r="2"/><rect x="6" y="40" width="44" height="80"/><rect x="250" y="40" width="44" height="80"/><rect x="6" y="62" width="15" height="36"/><rect x="279" y="62" width="15" height="36"/><path d="M50 66a18 18 0 0 1 0 28M250 66a18 18 0 0 0 0 28"/>';
+const num=v=>{const n=parseFloat(v);return isNaN(n)?null:n};
+function pitchSVG(id,p,H,A){
+  // Gif-style pitch: hatched territory in each team's colour, split at the possession line
+  const x=Math.max(8,Math.min(92,p));
+  return `<svg class="pitch" viewBox="0 0 300 160" aria-hidden="true">
+  <defs><pattern id="hh${id}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="${H.bg}"/><line x1="0" y1="0" x2="0" y2="7" stroke="${H.fg}" stroke-width="1.6" opacity=".55"/></pattern>
+  <pattern id="ha${id}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="7" height="7" fill="${A.bg}"/><line x1="0" y1="0" x2="0" y2="7" stroke="${A.fg}" stroke-width="1.6" opacity=".55"/></pattern>
+  <clipPath id="cp${id}"><rect x="6" y="6" width="288" height="148"/></clipPath></defs>
+  <g clip-path="url(#cp${id})"><rect class="tA" x="0" y="0" width="300" height="160" fill="url(#ha${id})"/><rect class="tH" style="--s0:${(150/(x*3)).toFixed(3)}" x="0" y="0" width="${x*3}" height="160" fill="url(#hh${id})"/></g>
+  <clipPath id="cl${id}"><rect x="0" y="0" width="150" height="160"/></clipPath><clipPath id="cr${id}"><rect x="150" y="0" width="150" height="160"/></clipPath>
+  <g clip-path="url(#cl${id})" fill="none" stroke="${H.fg}" stroke-width="1.8">${LINES}</g><g clip-path="url(#cr${id})" fill="none" stroke="${A.fg}" stroke-width="1.8">${LINES}</g>
+  <g class="pl" style="--dx:${150-x*3}px"><line x1="${x*3}" y1="0" x2="${x*3}" y2="160" stroke="#2b2420" stroke-width="5"/><line x1="${x*3}" y1="0" x2="${x*3}" y2="160" stroke="#f4ecd8" stroke-width="2" stroke-dasharray="5 4"/></g></svg>`;
+}
+function statRow(lbl,h,a){
+  const H=num(h),A=num(a);if(H===null||A===null)return '';const t=H+A||1;
+  return `<div class="sr"><b>${esc(h)}</b><span>${lbl}</span><b>${esc(a)}</b><i style="--w:${(H/t*100).toFixed(1)}%"></i></div>`;
+}
 function card(e){
   const fin=e.state==='post',live=e.state==='in',pre=e.state==='pre';
-  const status=live?(e.clock||'Live'):fin?'Full time':fmtTime(e.date);
-  const row=(t,o)=>`<div class="row${fin&&!t.win&&o.win?' lose':''}">${t.logo?`<img data-src="${esc(lg(t.logo))}" alt="">`:'<span></span>'}<span class="n">${esc(t.name)}</span><span class="s">${pre?'':esc(t.score)}</span></div>`;
-  const g=t=>e.goals.filter(x=>x.team===t).map(x=>`${esc(x.who)} ${esc(x.min)}${x.pen?' (pen)':''}${x.og?' (og)':''}`).join('<br>');
-  const goals=e.goals.length?`<div class="goals"><div>${g(e.home.id)}</div><div>${g(e.away.id)}</div></div>`:'';
-  return `<article class="m${isFav(e)?' fav':''}${live?' live':''}">
-    <div class="meta"><span class="st">${esc(status)}</span><span>${esc(e.venue)}</span></div>
-    ${row(e.home,e.away)}${row(e.away,e.home)}${goals}
-    ${e.story?`<div class="story">${esc(e.story)}</div>`:''}
-    ${fin||live?`<button class="hl" data-ev="${esc(e.id)}">Watch highlights</button>`:''}
+  const status=live?(e.clock||'Live'):fin?'Full time':'Kick-off '+fmtTime(e.date);
+  const {H,A}=pairCols(e);
+  const g=t=>e.goals.filter(x=>x.team===t).map(x=>`<span>${esc(x.who)} <em>${esc(x.min)}${x.pen?' pen':''}${x.og?' og':''}</em></span>`).join('');
+  const hs=e.home.st||{},as=e.away.st||{};
+  const ph=num(hs.possessionPct),pa=num(as.possessionPct);
+  const hasStats=!pre&&ph!==null&&pa!==null;
+  const k=e.id+':'+e.home.score+'-'+e.away.score;
+  const nums=pre?`<div class="sc-v">v</div>`:`<div class="sc-n h"><span>${esc(e.home.score)}</span></div><div class="sc-n a"><span>${esc(e.away.score)}</span></div>`;
+  const stats=hasStats?`<div class="sc-stats"><div class="sc-poss"><span>Possession <b>${Math.round(ph)}%</b></span><span>Possession <b>${Math.round(pa)}%</b></span></div>${pitchSVG(e.id,ph,H,A)}
+    <div class="srs">${statRow('Shots',hs.totalShots,as.totalShots)}${statRow('On target',hs.shotsOnTarget,as.shotsOnTarget)}${statRow('Corners',hs.wonCorners,as.wonCorners)}</div></div>`:'';
+  return `<article class="m sc rv${isFav(e)?' fav':''}${live?' live':''}${pre?' pre':''}" data-k="${esc(k)}" style="--h:${H.bg};--hf:${H.fg};--a:${A.bg};--af:${A.fg}">
+    <div class="sc-top"><span class="st">${live?'<span class="dot"></span>':''}${esc(status)}</span><span class="ven">${esc(e.venue)}</span></div>
+    <div class="sc-main">
+      <div class="sc-t h">${e.home.logo?`<img data-src="${esc(e.home.logo)}" alt="">`:''}<b>${esc(e.home.name)}</b><div class="sc-g">${g(e.home.id)}</div></div>
+      <div class="sc-t a">${e.away.logo?`<img data-src="${esc(e.away.logo)}" alt="">`:''}<b>${esc(e.away.name)}</b><div class="sc-g">${g(e.away.id)}</div></div>
+      ${nums}
+    </div>
+    ${stats}
+    ${e.story||fin||live?`<div class="sc-foot">${e.story?`<p class="story">${esc(e.story)}</p>`:''}${fin||live?`<button class="hl" data-ev="${esc(e.id)}">Watch highlights</button>`:''}</div>`:''}
   </article>`;
 }
 
@@ -387,6 +532,7 @@ function render(){
   }
   $('main').innerHTML=h;
   renderMine();
+  motion();
 }
 // Quick catch-up for each followed team
 const ord=n=>n+((n%100>10&&n%100<14)?'th':(['st','nd','rd'][n%10-1]||'th'));
@@ -410,7 +556,8 @@ function teamsBrief(){
     if(S.nxt){const n=S.nxt,them=n.home.id===id?n.away:n.home;ln.push(`<b>Next:</b> ${n.home.id===id?'v':'at'} ${esc(them.name)}, ${esc(n.date.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}))} ${esc(fmtTime(n.date))}`)}
     const head=S.cd.news[0];
     const mood=S.last?(S.last.r==='W'?'Good mood: they won last time out.':S.last.r==='L'?'Tender subject: they lost last time.':'Mixed mood after a draw.'):'';
-    return `<article class="tb">
+    const tc=teamCol(id)[0];
+    return `<article class="tb rv" style="--tc:${tc}">
       <div class="tbh">${tm.logo?`<img data-src="${esc(lg(tm.logo))}" alt="">`:''}<b>${esc(tm.short)}</b>${S.form.length?`<span class="form">${S.form.map(x=>`<span class="f${x.r}" title="${esc(x.us.score)}–${esc(x.them.score)} v ${esc(x.them.name)}">${x.r}</span>`).join('')}</span>`:''}</div>
       <ul>${ln.map(l=>`<li>${l}</li>`).join('')}</ul>
       ${mood?`<p class="mood">${mood}</p>`:''}
@@ -612,7 +759,7 @@ function club(){
   say.push(...C.say);
   const tabs=CLUB_ORDER.map(k=>`<button class="ctab" data-club="${k}" aria-pressed="${k===id}">${esc(CLUBS[k].name)}</button>`).join('');
   return `<section class="ars" id="arsenal">
-  <div class="ars-head"><div class="ctabs" role="group" aria-label="Choose a club">${tabs}</div><p class="kick">${C.kick}</p><h2>${C.title}</h2><p>${C.intro}</p></div>
+  <div class="ars-head" style="--cc:${teamCol(id)[0]};--ccf:${teamCol(id)[1]}">${(C.intro.match(/Founded (\d{4})/)||[])[1]?`<p class="yr-big" aria-hidden="true">${C.intro.match(/Founded (\d{4})/)[1]}</p>`:''}<div class="ctabs" role="group" aria-label="Choose a club">${tabs}</div><p class="kick">${C.kick}</p><h2>${C.title}</h2><p>${C.intro}</p></div>
   <div class="ars-now"><div><h3>Right now</h3><ul>${lines.map(l=>`<li>${l}</li>`).join('')||'<li>Live info loads with the scores.</li>'}</ul>
    ${form.length?`<p class="form">Last ${form.length} league games: ${form.map(x=>`<span class="f${x.r}" title="${esc(x.us.score)}–${esc(x.them.score)} v ${esc(x.them.name)}">${x.r}</span>`).join('')}</p>`:''}</div>
    <div><h3>Say this to a ${C.fan} today</h3><ul>${say.map(l=>`<li>${l}</li>`).join('')}</ul></div></div>
@@ -688,13 +835,69 @@ const RULES=[
   ['Holding at corners','Referees have been told to penalise defenders grappling attackers at set pieces, and attackers impeding the goalkeeper.']]}
 ];
 const RULE_TALK=['“The keeper’s eight seconds were up there, surely that’s a corner?”','“Was he even interfering with play, though?”','“That’s never a penalty, he was going down before the contact.”','“They’ve made all five subs already, nothing left on the bench.”','“Clear and obvious? VAR took four minutes to decide.”'];
+const RULE_ANIM_FOR={'the basics':'goal','offside':'offside','fouls and cards':'penalty','restarts':'restarts','rule changes':'keeper'};
 function rules(){
-  const off=`<svg class="offsvg" viewBox="0 0 320 150" role="img" aria-label="Diagram: the attacker is offside because they are past the last defender when the ball is played"><rect x="1" y="1" width="318" height="148" rx="10" fill="#8fb36b" stroke="#2b2420" stroke-width="2"/><rect x="300" y="45" width="18" height="60" fill="none" stroke="#f4ecd8" stroke-width="3"/><line x1="214" y1="2" x2="214" y2="148" stroke="#2b2420" stroke-width="2" stroke-dasharray="6 5"/><text x="208" y="16" text-anchor="end" font-family="Special Elite,monospace" font-size="11" fill="#2b2420">last defender</text><circle cx="306" cy="75" r="9" fill="#c79a2a" stroke="#2b2420" stroke-width="2"/><circle cx="214" cy="95" r="9" fill="#7f9cba" stroke="#2b2420" stroke-width="2"/><circle cx="245" cy="55" r="9" fill="#df5a3c" stroke="#2b2420" stroke-width="2"/><text x="245" y="38" text-anchor="middle" font-family="Oswald,sans-serif" font-size="12" font-weight="700" fill="#2b2420">OFFSIDE</text><circle cx="90" cy="100" r="9" fill="#df5a3c" stroke="#2b2420" stroke-width="2"/><circle cx="104" cy="104" r="4" fill="#fff" stroke="#2b2420"/><line x1="110" y1="100" x2="232" y2="60" stroke="#2b2420" stroke-width="2" marker-end="url(#ah)"/><defs><marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#2b2420"/></marker></defs><text x="90" y="128" text-anchor="middle" font-family="Special Elite,monospace" font-size="11" fill="#2b2420">pass played</text></svg><p class="offkey"><span style="--c:#df5a3c">Attackers</span><span style="--c:#7f9cba">Defender</span><span style="--c:#c79a2a">Keeper</span></p>`;
   return `<section class="rulesp"><div class="rhead"><p class="kick">the laws of the game</p><h2>The rules, in plain English</h2><p>Everything you need to follow a Premier League match, from offside to VAR. Football’s rules are called the Laws of the Game, and there are 17 of them. Here’s what matters.</p>
   <div role="navigation" class="rjump" aria-label="Jump to a section">${RULES.map((s,i)=>`<a href="#rules" data-jump="r${i}">${esc(s.k)}</a>`).join('')}</div></div>
-  ${RULES.map((s,i)=>`<section class="rsec" id="r${i}" style="--sc:var(--${s.c})"><h3>${esc(s.t)}</h3>${s.offside?off:''}<div class="rgrid">${s.items.map(([a,b])=>`<div class="rcard"><b>${esc(a)}</b><p>${esc(b)}</p></div>`).join('')}</div></section>`).join('')}
+  ${RULES.map((s,i)=>{const an=RULE_ANIM_FOR[s.k];const grid=`<div class="rgrid">${s.items.map(([a,b])=>`<div class="rcard rv"><b>${esc(a)}</b><p>${esc(b)}</p></div>`).join('')}</div>`;return `<section class="rsec" id="r${i}" style="--sc:var(--${s.c})"><h3>${esc(s.t)}</h3>${an?`<div class="rlay">${ruleAnim(an)}${grid}</div>`:grid}</section>`}).join('')}
   <section class="rsec" style="--sc:var(--sage)"><h3>Sound like you know the rules</h3><ul class="rtalk">${RULE_TALK.map(l=>`<li>${esc(l)}</li>`).join('')}</ul></section>
   <p class="rsrc">Based on the IFAB Laws of the Game 2026/27 and the Premier League’s rules for the 2026/27 season.</p></section>`;
+}
+
+// Animated rule diagrams in the style of the stats graphics: split two-colour pitch, hatching, cream lines.
+const PITCH=(id)=>`<defs><pattern id="rh${id}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#d8473a"/><line x1="0" y1="0" x2="0" y2="8" stroke="#f4ecd8" stroke-width="1.6" opacity=".35"/></pattern><pattern id="rb${id}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="8" height="8" fill="#3a6fb0"/><line x1="0" y1="0" x2="0" y2="8" stroke="#f4ecd8" stroke-width="1.6" opacity=".35"/></pattern></defs>
+<rect y="-34" width="200" height="274" fill="url(#rh${id})"/><rect x="200" y="-34" width="200" height="274" fill="url(#rb${id})"/>
+<g fill="none" stroke="#f4ecd8" stroke-width="2"><rect x="10" y="10" width="380" height="220"/><line x1="200" y1="10" x2="200" y2="230"/><circle cx="200" cy="120" r="30"/><rect x="10" y="60" width="60" height="120"/><rect x="330" y="60" width="60" height="120"/><rect x="10" y="95" width="20" height="50"/><rect x="370" y="95" width="20" height="50"/><rect x="390" y="102" width="8" height="36"/><rect x="2" y="102" width="8" height="36"/></g><circle cx="350" cy="120" r="2.5" fill="#f4ecd8"/>`;
+const T=(txt,x,y,vals,kt,dur,o={})=>`<g opacity="0"><rect x="${x-(o.w||70)}" y="${y-20}" width="${(o.w||70)*2}" height="30" rx="6" fill="${o.bg||'#2b2420'}"/><text x="${x}" y="${y}" text-anchor="middle" font-family="Archivo,Oswald,sans-serif" font-weight="900" font-size="${o.fs||17}" letter-spacing="1" fill="${o.fg||'#f4ecd8'}">${txt}</text><animate attributeName="opacity" values="${vals}" keyTimes="${kt}" dur="${dur}s" repeatCount="indefinite"/></g>`;
+const anim=(attr,vals,kt,dur,extra='')=>`<animate attributeName="${attr}" values="${vals}" keyTimes="${kt}" dur="${dur}s" repeatCount="indefinite" ${extra}/>`;
+const P=(cx,cy,fill,anims='',r=9)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" stroke="#2b2420" stroke-width="2.5">${anims}</circle>`;
+const BALL=(anims)=>`<circle r="5" fill="#fff" stroke="#2b2420" stroke-width="2">${anims}</circle>`;
+const RULE_ANIMS={
+ goal:{t:'Is it a goal?',c:'The whole ball has to cross the whole line. Even a sliver touching the line means no goal.',svg:()=>{const d=6,k='0;.2;.45;.5;.7;.95;1';return `${PITCH('g')}
+  <line x1="390" y1="10" x2="390" y2="230" stroke="#e8c547" stroke-width="4" opacity=".9"/>
+  ${BALL(anim('cx','300;387;387;300;399;399;300',k,d)+anim('cy','150;118;118;150;118;118;150',k,d))}
+  ${T('NO GOAL','230','60','0;0;1;0;0;0;0','0;.2;.25;.45;.5;.95;1',d)}${T('GOAL!','230','60','0;0;0;0;1;1;0','0;.2;.5;.7;.72;.95;1',d,{bg:'#e8c547',fg:'#2b2420'})}`}},
+ offside:{t:'Offside in motion',c:'First the attacker is level with the last defender when the pass is played: onside. Then they’ve drifted past: offside.',svg:()=>{const d=8;return `${PITCH('o')}
+  <line x1="290" y1="10" x2="290" y2="230" stroke="#f4ecd8" stroke-width="2.5" stroke-dasharray="7 6"/><text x="296" y="224" font-family="Special Elite,monospace" font-size="12" fill="#f4ecd8">last defender</text>
+  ${P(290,160,'#3a6fb0')}${P(384,120,'#e8c547')}${P(150,160,'#d8473a')}
+  ${P(286,85,'#d8473a',anim('cx','286;286;322;322','0;.5;.58;1',d))}
+  ${BALL(anim('cx','160;160;280;280;160;160;316;316','0;.12;.25;.5;.501;.62;.75;1',d)+anim('cy','160;160;88;88;160;160;88;88','0;.12;.25;.5;.501;.62;.75;1',d))}
+  ${T('ONSIDE ✓','150','50','0;0;1;1;0;0','0;.25;.27;.46;.48;1',d,{bg:'#f4ecd8',fg:'#2b2420'})}${T('OFFSIDE ✗','150','50','0;0;1;1;0','0;.75;.77;.97;1',d)}`}},
+ restarts:{t:'Out of play: what happens next',c:'Over the sideline: throw-in. Over the goal line off an attacker: goal kick. Off a defender: corner.',svg:()=>{const d=9,k='0;.1;.2;.3333;.3334;.43;.53;.6666;.6667;.76;.86;1';return `${PITCH('r')}
+  ${P(250,60,'#d8473a')}${P(318,140,'#d8473a')}${P(355,168,'#3a6fb0')}${P(384,120,'#e8c547')}
+  ${BALL(anim('cx','250;290;290;290;318;402;380;380;355;402;390;390',k,d)+anim('cy','60;0;0;0;140;70;112;112;168;200;226;226',k,d)+anim('opacity','1;1;1;1;1;1;1;1;1;1;1;1',k,d))}
+  ${T('THROW-IN','150','120','0;0;1;1;0;0','0;.1;.12;.31;.33;1',d,{w:62})}${T('GOAL KICK','150','120','0;0;1;1;0;0','0;.43;.45;.64;.66;1',d,{w:66,bg:'#f4ecd8',fg:'#2b2420'})}${T('CORNER','150','120','0;0;1;1;0','0;.76;.78;.98;1',d,{w:58,bg:'#e8c547',fg:'#2b2420'})}`}},
+ penalty:{t:'Foul in the box = penalty',c:'A defender fouls an attacker inside the penalty area. The ball goes on the spot, 12 yards out, and it’s one shot against the keeper.',svg:()=>{const d=7;return `${PITCH('p')}
+  ${P(260,120,'#d8473a',anim('cx','260;335;335;330;330;330','0;.28;.5;.55;.9;1',d)+anim('cy','120;122;122;120;120;120','0;.28;.5;.55;.9;1',d))}
+  ${P(350,175,'#3a6fb0',anim('cx','350;345;345;345','0;.28;.9;1',d)+anim('cy','175;134;134;134','0;.28;.9;1',d))}
+  ${P(384,120,'#e8c547',anim('cy','120;120;150;150','0;.66;.72;1',d))}
+  ${BALL(anim('cx','268;343;343;350;350;395;395','0;.28;.5;.55;.62;.7;1',d)+anim('cy','122;124;124;120;120;104;104','0;.28;.5;.55;.62;.7;1',d))}
+  ${T('FOUL!','170','60','0;0;1;1;0;0','0;.28;.3;.48;.5;1',d,{w:50})}${T('PENALTY… GOAL','170','60','0;0;1;1;0','0;.7;.72;.97;1',d,{w:86,bg:'#e8c547',fg:'#2b2420'})}`}},
+ keeper:{t:'The keeper’s 8 seconds',c:'A goalkeeper can hold the ball for 8 seconds. The referee counts the last five with a raised hand. Too long, and it’s a corner to the other team.',svg:()=>{const d=11,n=[8,7,6,5,4,3,2,1,0];return `${PITCH('k')}
+  ${P(375,120,'#e8c547')}${BALL(anim('cx','382;382;390','0;.82;.84',d,'calcMode="discrete"')+anim('cy','116;116;226','0;.82;.84',d,'calcMode="discrete"'))}
+  ${n.map((v,i)=>{const a=(i/11).toFixed(3),b=((i+1)/11).toFixed(3);const vv=i?`0;0;1;1;0;0`:`1;1;0;0`,kk=i?`0;${a};${(+a+.005).toFixed(3)};${(+b-.005).toFixed(3)};${b};1`:`0;${(+b-.005).toFixed(3)};${b};1`;return `<text x="200" y="150" text-anchor="middle" font-family="Archivo,Oswald,sans-serif" font-weight="900" font-size="110" fill="#f4ecd8" stroke="#2b2420" stroke-width="4" paint-order="stroke" opacity="0">${v}${anim('opacity',vv,kk,d)}</text>`}).join('')}
+  ${T('CORNER TO THE OTHER TEAM','200','48','0;0;1;1;0','0;.82;.84;.98;1',d,{w:150,bg:'#e8c547',fg:'#2b2420',fs:15})}`}}
+};
+function ruleAnim(k){const A=RULE_ANIMS[k];return `<figure class="ranim rv"><svg viewBox="0 -34 400 274" role="img" aria-label="${esc(A.t)}. ${esc(A.c)}">${A.svg()}</svg><figcaption><b>${esc(A.t)}</b>${esc(A.c)}<button class="replay" type="button">Replay</button></figcaption></figure>`}
+
+// Motion: reveal on scroll, roll-up scores, pitch wipes, rule animations that play only when visible
+const RM=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const seen=new Set();
+let io=null;
+function motion(){
+  const els=document.querySelectorAll('#main .rv');
+  if(RM||!('IntersectionObserver' in window)){els.forEach(el=>el.classList.add('in','still'));document.querySelectorAll('.ranim svg').forEach(s=>{try{s.pauseAnimations();s.setCurrentTime(0)}catch(e){}});return}
+  io?.disconnect();
+  io=new IntersectionObserver(es=>{for(const en of es){const el=en.target;
+    const svg=el.matches('.ranim')?el.querySelector('svg'):null;
+    if(en.isIntersecting){el.classList.add('in');if(el.dataset.k)seen.add(el.dataset.k);try{svg?.unpauseAnimations()}catch(e){}}
+    else{try{svg?.pauseAnimations()}catch(e){}}}},{rootMargin:'0px 0px -8% 0px',threshold:.12});
+  els.forEach((el,i)=>{
+    if(el.dataset.k&&seen.has(el.dataset.k)){el.classList.add('in','still');return}
+    el.style.setProperty('--d',(i%6)*60+'ms');
+    if(el.matches('.ranim')){try{el.querySelector('svg').pauseAnimations()}catch(e){}}
+    io.observe(el);
+  });
 }
 
 const BASICS=`<details class="basics" open><summary>Football basics: the words people use</summary><dl>
@@ -759,14 +962,14 @@ async function openVideos(id){
   }catch(err){$('vb').innerHTML='<p class="empty">Couldn’t load clips. Try again in a moment.</p>'}
 }
 
-const go=(v,top=true)=>{const same=v===view;view=v;if(!same){try{history.pushState(null,'',v==='all'?location.pathname+location.search:'#'+v)}catch(e){}}render();if(top)scrollTo(0,0)};
+const go=(v,top=true)=>{const same=v===view;view=v;if(!same){const m=$('main');m.classList.remove('pg');void m.offsetWidth;m.classList.add('pg')}if(!same){try{history.pushState(null,'',v==='all'?location.pathname+location.search:'#'+v)}catch(e){}}render();if(top)scrollTo(0,0)};
 const setTab=m=>go(m?'mine':'all');
 for(const b of document.querySelectorAll('nav .tab'))b.onclick=()=>go(b.dataset.view);
 const openClub=id=>{clubSel=id;try{localStorage.setItem(KEY+'-club',id)}catch(e){};if(!clubData[id])loadClub(id).then(()=>{if(view==='clubs'&&clubSel===id){const y=scrollY;render();scrollTo(0,y)}});go('clubs')};
 window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{if(events.length)render()});
 addEventListener('hashchange',()=>{const v=viewFromHash();if(v!==view){view=v;render()}});
 $('refresh').onclick=load;
-$('main').onclick=ev=>{const jp=ev.target.closest('[data-jump]');if(jp){ev.preventDefault();document.getElementById(jp.dataset.jump)?.scrollIntoView({behavior:'smooth'});return}const gc=ev.target.closest('[data-goclub]');if(gc){if(CLUBS[gc.dataset.goclub])openClub(gc.dataset.goclub);return}const ct=ev.target.closest('.ctab');if(ct){clubSel=ct.dataset.club;try{localStorage.setItem(KEY+'-club',clubSel)}catch(e){};const y=scrollY;const go=()=>{render();scrollTo(0,y)};if(clubData[clubSel])go();else{render();scrollTo(0,y);loadClub(clubSel).then(go)}return}const b=ev.target.closest('.hl');if(b)openVideos(b.dataset.ev);const m=ev.target.closest('.more');if(m){const k=m.dataset.k,l=k==='pivot'?window.__piv:TALK[k].l,el=$('ln-'+k),cur=el.textContent;let n;do{n='“'+pick(l)+'”'}while(n===cur&&l.length>1);el.textContent=n}};
+$('main').onclick=ev=>{const rp=ev.target.closest('.replay');if(rp){const sv=rp.closest('.ranim')?.querySelector('svg');try{sv.setCurrentTime(0);sv.unpauseAnimations()}catch(e){}return}const jp=ev.target.closest('[data-jump]');if(jp){ev.preventDefault();document.getElementById(jp.dataset.jump)?.scrollIntoView({behavior:'smooth'});return}const gc=ev.target.closest('[data-goclub]');if(gc){if(CLUBS[gc.dataset.goclub])openClub(gc.dataset.goclub);return}const ct=ev.target.closest('.ctab');if(ct){clubSel=ct.dataset.club;try{localStorage.setItem(KEY+'-club',clubSel)}catch(e){};const y=scrollY;const go=()=>{render();scrollTo(0,y)};if(clubData[clubSel])go();else{render();scrollTo(0,y);loadClub(clubSel).then(go)}return}const b=ev.target.closest('.hl');if(b)openVideos(b.dataset.ev);const m=ev.target.closest('.more');if(m){const k=m.dataset.k,l=k==='pivot'?window.__piv:TALK[k].l,el=$('ln-'+k),cur=el.textContent;let n;do{n='“'+pick(l)+'”'}while(n===cur&&l.length>1);el.textContent=n}};
 $('mine').onclick=ev=>{
   if(ev.target.closest('#addt')){$('tq').value='';renderPicks();$('pickdlg').showModal();$('tq').focus();return}
   if(ev.target.closest('.chip'))setTab(true);
