@@ -270,6 +270,9 @@ function imgURL(u){
   if(!imgCache.has(u))imgCache.set(u,(async()=>{const f=await curlFile(u,'img');const b=await DESK.fs.readFile(f,'base64');DESK.fs.rm(f).catch(()=>{});return `data:${/\.jpe?g|photo|media/i.test(u)?'image/jpeg':'image/png'};base64,${b}`})().catch(()=>''));
   return imgCache.get(u);
 }
+const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':!!window.matchMedia?.('(prefers-color-scheme: dark)').matches};
+// ESPN serves a dark-background version of each crest (white Spurs cockerel); use it on dark cards
+const lg=u=>u&&isDark()?u.replace(/\/soccer\/500\/(\d+\.png)/,'/soccer/500-dark/$1'):u;
 function hydrate(root){for(const im of root.querySelectorAll('img[data-src]')){const u=im.dataset.src;im.removeAttribute('data-src');imgURL(u).then(d=>{if(d)im.src=d;else im.style.visibility='hidden'})}}
 new MutationObserver(()=>hydrate(document)).observe(document.body,{childList:true,subtree:true});
 const ymd=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
@@ -319,7 +322,7 @@ const favFirst=(a,b)=>isFav(b)-isFav(a);
 function card(e){
   const fin=e.state==='post',live=e.state==='in',pre=e.state==='pre';
   const status=live?(e.clock||'Live'):fin?'Full time':fmtTime(e.date);
-  const row=(t,o)=>`<div class="row${fin&&!t.win&&o.win?' lose':''}">${t.logo?`<img data-src="${esc(t.logo)}" alt="">`:'<span></span>'}<span class="n">${esc(t.name)}</span><span class="s">${pre?'':esc(t.score)}</span></div>`;
+  const row=(t,o)=>`<div class="row${fin&&!t.win&&o.win?' lose':''}">${t.logo?`<img data-src="${esc(lg(t.logo))}" alt="">`:'<span></span>'}<span class="n">${esc(t.name)}</span><span class="s">${pre?'':esc(t.score)}</span></div>`;
   const g=t=>e.goals.filter(x=>x.team===t).map(x=>`${esc(x.who)} ${esc(x.min)}${x.pen?' (pen)':''}${x.og?' (og)':''}`).join('<br>');
   const goals=e.goals.length?`<div class="goals"><div>${g(e.home.id)}</div><div>${g(e.away.id)}</div></div>`:'';
   return `<article class="m${isFav(e)?' fav':''}${live?' live':''}">
@@ -386,7 +389,7 @@ function teamsBrief(){
     const head=S.cd.news[0];
     const mood=S.last?(S.last.r==='W'?'Good mood: they won last time out.':S.last.r==='L'?'Tender subject: they lost last time.':'Mixed mood after a draw.'):'';
     return `<article class="tb">
-      <div class="tbh">${tm.logo?`<img data-src="${esc(tm.logo)}" alt="">`:''}<b>${esc(tm.short)}</b>${S.form.length?`<span class="form">${S.form.map(x=>`<span class="f${x.r}" title="${esc(x.us.score)}–${esc(x.them.score)} v ${esc(x.them.name)}">${x.r}</span>`).join('')}</span>`:''}</div>
+      <div class="tbh">${tm.logo?`<img data-src="${esc(lg(tm.logo))}" alt="">`:''}<b>${esc(tm.short)}</b>${S.form.length?`<span class="form">${S.form.map(x=>`<span class="f${x.r}" title="${esc(x.us.score)}–${esc(x.them.score)} v ${esc(x.them.name)}">${x.r}</span>`).join('')}</span>`:''}</div>
       <ul>${ln.map(l=>`<li>${l}</li>`).join('')}</ul>
       ${mood?`<p class="mood">${mood}</p>`:''}
       ${head?`<a class="hd" href="${esc(head.web)}" target="_blank" rel="noopener">${esc(head.h)}</a>`:''}
@@ -423,7 +426,7 @@ function brief(){
 function tableHTML(){
   if(!table.length)return '<p class="empty">Table unavailable right now.</p>';
   const z=t=>/champions/i.test(t.zone)?'z1':/europa|conference/i.test(t.zone)?'z2':/releg/i.test(t.zone)?'z3':'';
-  return `<table><thead><tr><th>#</th><th class="t">Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr></thead><tbody>${table.map(t=>`<tr class="${z(t)}${follow.includes(t.id)?' fv':''}"><td>${t.rank}</td><td class="t"><div>${t.logo?`<img data-src="${esc(t.logo)}" alt="">`:''}${esc(t.name)}</div></td><td>${esc(t.p)}</td><td>${esc(t.w)}</td><td>${esc(t.d)}</td><td>${esc(t.l)}</td><td>${esc(t.gd)}</td><td class="p">${t.pts}</td></tr>`).join('')}</tbody></table>
+  return `<table><thead><tr><th>#</th><th class="t">Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr></thead><tbody>${table.map(t=>`<tr class="${z(t)}${follow.includes(t.id)?' fv':''}"><td>${t.rank}</td><td class="t"><div>${t.logo?`<img data-src="${esc(lg(t.logo))}" alt="">`:''}${esc(t.name)}</div></td><td>${esc(t.p)}</td><td>${esc(t.w)}</td><td>${esc(t.d)}</td><td>${esc(t.l)}</td><td>${esc(t.gd)}</td><td class="p">${t.pts}</td></tr>`).join('')}</tbody></table>
   <p class="key"><span style="--c:var(--gold)">Champions League places</span><span style="--c:var(--blue)">Other European places</span><span style="--c:var(--live)">Relegated if it ended today</span></p>`;
 }
 const TALK={
@@ -633,7 +636,7 @@ function renderPicks(){
   if(!teams.length){$('picks').innerHTML='<p class="empty">The team list comes from the live feed, which isn’t reachable here. Open the file in Safari or Chrome to pick teams.</p>';return}
   const list=teams.filter(t=>!q||t.name.toLowerCase().includes(q));
   if(!list.length){$('picks').innerHTML='<p class="empty">No Premier League team matches that.</p>';return}
-  $('picks').innerHTML=list.map(t=>`<button class="pick" data-id="${esc(t.id)}" aria-pressed="${follow.includes(t.id)}">${t.logo?`<img data-src="${esc(t.logo)}" alt="">`:''}<span>${esc(t.short)}</span></button>`).join('');
+  $('picks').innerHTML=list.map(t=>`<button class="pick" data-id="${esc(t.id)}" aria-pressed="${follow.includes(t.id)}">${t.logo?`<img data-src="${esc(lg(t.logo))}" alt="">`:''}<span>${esc(t.short)}</span></button>`).join('');
 }
 
 async function showOffline(){
@@ -668,6 +671,7 @@ const go=(v,top=true)=>{const same=v===view;view=v;if(!same){try{history.pushSta
 const setTab=m=>go(m?'mine':'all');
 for(const b of document.querySelectorAll('nav .tab'))b.onclick=()=>go(b.dataset.view);
 const openClub=id=>{clubSel=id;try{localStorage.setItem(KEY+'-club',id)}catch(e){};if(!clubData[id])loadClub(id).then(()=>{if(view==='clubs'&&clubSel===id){const y=scrollY;render();scrollTo(0,y)}});go('clubs')};
+window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{if(events.length)render()});
 addEventListener('hashchange',()=>{const v=viewFromHash();if(v!==view){view=v;render()}});
 $('refresh').onclick=load;
 $('main').onclick=ev=>{const gc=ev.target.closest('[data-goclub]');if(gc){if(CLUBS[gc.dataset.goclub])openClub(gc.dataset.goclub);return}const ct=ev.target.closest('.ctab');if(ct){clubSel=ct.dataset.club;try{localStorage.setItem(KEY+'-club',clubSel)}catch(e){};const y=scrollY;const go=()=>{render();scrollTo(0,y)};if(clubData[clubSel])go();else{render();scrollTo(0,y);loadClub(clubSel).then(go)}return}const b=ev.target.closest('.hl');if(b)openVideos(b.dataset.ev);const m=ev.target.closest('.more');if(m){const k=m.dataset.k,l=k==='pivot'?window.__piv:TALK[k].l,el=$('ln-'+k),cur=el.textContent;let n;do{n='“'+pick(l)+'”'}while(n===cur&&l.length>1);el.textContent=n}};
