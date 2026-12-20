@@ -434,7 +434,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safe=u=>/^https:\/\//.test(u||'')?u:'';
 // Bump on every release, and add a matching entry to versions/index.html
-const BUILD={n:10,date:'2026-12-20'};
+const BUILD={n:11,date:'2026-12-20'};
 const KEY='pl-dash-follow';
 let follow=[];try{follow=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(follow))}catch(e){}};
@@ -599,33 +599,69 @@ const STADIUMS={
 };
 function stadiumSVG(id,col){
   const S=STADIUMS[id];if(!S)return '';
-  const s=1.3,cx=200,cy=128,a=50,b=33;
+  const pid='sd'+id,s=1.3,cx=200,cy=124,a=50,b=33,IN=6,OUT=30;
   const P=(x,y,z)=>[(cx+(x-y)*.866*s).toFixed(1),(cy+(x+y)*.5*s-z*s).toFixed(1)];
   const pts=a=>a.map(q=>P(...q).join(',')).join(' ');
-  const n=S.shape,N=72;
+  const ln=(p,q,w,o='')=>{const A=P(...p),B=P(...q);return `<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke-width="${w}"${o}/>`};
+  const lerp=(p,q,t)=>p.map((v,i)=>v+(q[i]-v)*t);
+  const n=S.shape,N=96,cream='#f4ecd8';
   // side heights: [north(-y), west(-x), south(+y), east(+x)] -> far sides are north/west
   const hAt=(x,y,A,B)=>{const ex=Math.abs(x)/A,ey=Math.abs(y)/B,wx=ex**6,wy=ey**6,t=wx+wy||1;return ((x<0?S.h[1]:S.h[3])*wx+(y<0?S.h[0]:S.h[2])*wy)/t};
   const ring=(d,i)=>{const t=i/N*2*Math.PI,c=Math.cos(t),si=Math.sin(t),A=a+d,B=b+d;return [A*Math.sign(c)*Math.abs(c)**(2/n),B*Math.sign(si)*Math.abs(si)**(2/n),c,si]};
-  const faces=[];
+  const items=[];
   for(let i=0;i<N;i++){
-    const [x1,y1,c1,s1]=ring(6,i),[x2,y2]=ring(6,i+1),[X1,Y1]=ring(30,i),[X2,Y2]=ring(30,i+1);
+    const [x1,y1,c1,s1]=ring(IN,i),[x2,y2]=ring(IN,i+1),[X1,Y1]=ring(OUT,i),[X2,Y2]=ring(OUT,i+1);
     if(S.gap&&Math.abs(c1)>S.gap&&Math.abs(s1)>S.gap)continue;
-    const h1=hAt(X1,Y1,a+30,b+30),h2=hAt(X2,Y2,a+30,b+30);
-    const mx=(X1+X2)/2,my=(Y1+Y2)/2;
-    faces.push({d:mx+my,near:mx/(a+30)+my/(b+30)>.05,seat:[[x1,y1,3],[x2,y2,3],[X2,Y2,h2],[X1,Y1,h1]],wall:[[X1,Y1,h1],[X2,Y2,h2],[X2,Y2,0],[X1,Y1,0]],roof:[[X1,Y1,h1+3],[X2,Y2,h2+3],[x2*.55+X2*.45,y2*.55+Y2*.45,h2+3],[x1*.55+X1*.45,y1*.55+Y1*.45,h1+3]]});
+    const h1=hAt(X1,Y1,a+OUT,b+OUT),h2=hAt(X2,Y2,a+OUT,b+OUT);
+    const mx=(X1+X2)/2,my=(Y1+Y2)/2,near=mx/(a+OUT)+my/(b+OUT)>.05;
+    // outward normal, for engraved shading: light from the upper left of the picture
+    const nx=Y2-Y1,ny=-(X2-X1),nl=Math.hypot(nx,ny)||1,lit=(nx/nl)*-.2+(ny/nl)*.98;
+    const i1=[x1,y1,3],i2=[x2,y2,3],o1=[X1,Y1,h1],o2=[X2,Y2,h2];
+    const r1=[x1*.38+X1*.62,y1*.38+Y1*.62,h1+4],r2=[x2*.38+X2*.62,y2*.38+Y2*.62,h2+4];
+    let g='';
+    if(near){
+      g+=`<polygon points="${pts([o1,o2,[X2,Y2,0],[X1,Y1,0]])}" fill="url(#${pid}v)"/>`;
+      g+=`<polygon points="${pts([o1,o2,[X2,Y2,0],[X1,Y1,0]])}" fill="${col}" fill-opacity="${(.12+.38*(1-lit)/2).toFixed(2)}"/>`;
+      g+=`<g stroke="${col}">${ln([X1,Y1,h1*.36],[X2,Y2,h2*.36],.7)}${ln([X1,Y1,h1*.7],[X2,Y2,h2*.7],.5)}${ln([X1,Y1,3],[X2,Y2,3],.9)}${i%3==0?ln([X1,Y1,0],[X1,Y1,h1],.9):''}</g>`;
+      g+=`<polygon points="${pts([[X1,Y1,h1+4],[X2,Y2,h2+4],[X2,Y2,h2],[X1,Y1,h1]])}" fill="${col}"/>`;
+    }else{
+      g+=`<polygon points="${pts([i1,i2,o2,o1])}" fill="url(#${pid}s)"/>`;
+      g+=`<polygon points="${pts([i1,i2,o2,o1])}" fill="${col}" fill-opacity="${(.1+.3*(1-lit)/2).toFixed(2)}"/>`;
+      g+=`<g stroke="${col}">`;for(let t=.12;t<.95;t+=.11)g+=ln(lerp(i1,o1,t),lerp(i2,o2,t),.45);
+      if(i%4==0)g+=ln(i1,lerp(i1,o1,.5),.7);g+=ln(i1,i2,1.1)+`</g>`;
+    }
+    // cantilevered roof: cream canopy with engraved ribs and a dark fascia
+    g+=`<polygon points="${pts([[X1,Y1,h1+4],[X2,Y2,h2+4],r2,r1])}" fill="${cream}" fill-opacity=".9"/>`;
+    g+=`<polygon points="${pts([[X1,Y1,h1+4],[X2,Y2,h2+4],r2,r1])}" fill="${col}" fill-opacity="${near?.42:.2}"/>`;
+    g+=`<g stroke="${col}">${ln([X1,Y1,h1+4],r1,.6)}${ln(r1,r2,1.2)}${ln([X1,Y1,h1+4],[X2,Y2,h2+4],.8)}</g>`;
+    items.push({d:mx+my,g});
   }
-  faces.sort((p,q)=>p.d-q.d);
-  const pid='sd'+id;
-  let out=`<defs><pattern id="${pid}v" width="3" height="3" patternUnits="userSpaceOnUse"><rect width="3" height="3" fill="#f4ecd8"/><line x1="1" y1="0" x2="1" y2="3" stroke="${col}" stroke-width=".8"/></pattern><pattern id="${pid}d" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><rect width="4" height="4" fill="#f4ecd8"/><line x1="0" y1="0" x2="0" y2="4" stroke="${col}" stroke-width="1.1"/></pattern><pattern id="${pid}g" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="#f4ecd8"/><circle cx="2.5" cy="2.5" r=".7" fill="${col}"/></pattern></defs>`;
-  out+=`<polygon points="${pts([[-a-36,-b-36,0],[a+36,-b-36,0],[a+36,b+36,0],[-a-36,b+36,0]])}" fill="${col}" opacity=".08"/>`;
-  out+=`<polygon points="${pts([[-a,-b,0],[a,-b,0],[a,b,0],[-a,b,0]])}" fill="url(#${pid}g)" stroke="${col}" stroke-width="1"/>`;
-  for(let k=-4;k<=4;k++)if(k%2)out+=`<polygon points="${pts([[k*a/5,-b,0],[(k+1)*a/5,-b,0],[(k+1)*a/5,b,0],[k*a/5,b,0]])}" fill="${col}" opacity=".18"/>`;
-  out+=`<g fill="none" stroke="${col}" stroke-width=".9"><polyline points="${pts([[0,-b,0],[0,b,0]])}"/><polygon points="${pts([[-a,-14,0],[-a+12,-14,0],[-a+12,14,0],[-a,14,0]])}"/><polygon points="${pts([[a,-14,0],[a-12,-14,0],[a-12,14,0],[a,14,0]])}"/><polygon points="${pts([...Array(16)].map((_,i)=>[9*Math.cos(i/16*6.283),9*Math.sin(i/16*6.283),0]))}"/></g>`;
-  for(const f of faces){
-    if(f.near)out+=`<polygon points="${pts(f.wall)}" fill="url(#${pid}v)" stroke="${col}" stroke-width=".7"/>`;
-    else out+=`<polygon points="${pts(f.seat)}" fill="url(#${pid}d)" stroke="${col}" stroke-width=".5"/>`;
-    out+=`<polygon points="${pts(f.roof)}" fill="${col}" fill-opacity="${f.near?.55:.22}" stroke="${col}" stroke-width=".6"/>`;
+  // floodlight pylons at the open corners of grounds with gaps
+  if(S.gap)for(const [sx,sy] of [[-1,-1],[1,-1],[-1,1],[1,1]]){
+    const x=sx*(a+OUT-2),y=sy*(b+OUT-2),H=Math.max(...S.h)+26,top=[x,y,H];
+    const head=[[x-4,y+4,H+5],[x+4,y-4,H+5],[x+4,y-4,H-1],[x-4,y+4,H-1]];
+    let g=`<g stroke="${col}">${ln([x-2,y,0],top,1.1)}${ln([x+2,y,0],top,1.1)}`;for(let z=6;z<H;z+=7)g+=ln([x-2*(1-z/H),y,z],[x+2*(1-z/H),y,z+3.5],.5);
+    g+=`</g><polygon points="${pts(head)}" fill="${col}"/><g stroke="${cream}" stroke-width=".5">${ln(lerp(head[0],head[3],.5),lerp(head[1],head[2],.5),.5)}</g>`;
+    items.push({d:x+y+(sx+sy>0?40:-40),g});
   }
+  items.sort((p,q)=>p.d-q.d);
+  let out=`<defs>
+<pattern id="${pid}v" width="2.4" height="3" patternUnits="userSpaceOnUse"><rect width="2.4" height="3" fill="${cream}"/><line x1="1" y1="0" x2="1" y2="3" stroke="${col}" stroke-width=".55"/></pattern>
+<pattern id="${pid}s" width="2.6" height="2.6" patternUnits="userSpaceOnUse" patternTransform="rotate(-28)"><rect width="2.6" height="2.6" fill="${cream}"/><line x1="0" y1="0" x2="0" y2="2.6" stroke="${col}" stroke-width=".6"/></pattern>
+<pattern id="${pid}p" width="2" height="2" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><rect width="2" height="2" fill="${cream}"/><line x1="0" y1="0" x2="0" y2="2" stroke="${col}" stroke-width=".9"/></pattern>
+<pattern id="${pid}q" width="3.2" height="3.2" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><rect width="3.2" height="3.2" fill="${cream}"/><line x1="0" y1="0" x2="0" y2="3.2" stroke="${col}" stroke-width=".6"/></pattern>
+<pattern id="${pid}h" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="3" stroke="${col}" stroke-width=".5"/></pattern></defs>`;
+  // hatched cast shadow and concourse
+  const sh=[...Array(48)].map((_,i)=>{const t=i/48*6.283;return [(a+OUT+10)*Math.cos(t)+10,(b+OUT+10)*Math.sin(t)+8,0]});
+  out+=`<polygon points="${pts(sh)}" fill="url(#${pid}h)" opacity=".75"/>`;
+  out+=`<polygon points="${pts([...Array(N)].map((_,i)=>{const r=ring(OUT+3,i);return [r[0],r[1],0]}))}" fill="${cream}" stroke="${col}" stroke-width=".6"/>`;
+  // pitch: mown stripes in two hatch densities, markings in white
+  out+=`<polygon points="${pts([[-a-IN,-b-IN,0],[a+IN,-b-IN,0],[a+IN,b+IN,0],[-a-IN,b+IN,0]])}" fill="${col}" fill-opacity=".22"/><g stroke="${col}">`;
+  for(let x=-a-IN+.5;x<a+IN;x+=1.25){const k=Math.floor((x+a)/(a/5));out+=ln([x,-b-IN,0],[x,b+IN,0],(x<-a||x>a)?.35:(k%2?.85:.5))}
+  out+=`</g>`;
+  const circ=[...Array(24)].map((_,i)=>[9*Math.cos(i/24*6.283),9*Math.sin(i/24*6.283),0]);
+  out+=`<g fill="none" stroke="${cream}" stroke-width="1.5"><polygon points="${pts([[-a,-b,0],[a,-b,0],[a,b,0],[-a,b,0]])}"/><polyline points="${pts([[0,-b,0],[0,b,0]])}"/><polygon points="${pts(circ)}"/>${[-1,1].map(e=>`<polyline points="${pts([[e*a,-16,0],[e*(a-13),-16,0],[e*(a-13),16,0],[e*a,16,0]])}"/><polyline points="${pts([[e*a,-7,0],[e*(a-5),-7,0],[e*(a-5),7,0],[e*a,7,0]])}"/>`).join('')}</g>`;
+  out+=items.map(i=>i.g).join('');
   return `<svg class="stad" viewBox="0 0 400 250" role="img" aria-label="Illustration of ${esc(S.name)}">${out}</svg>`;
 }
 function stadiumBlock(id,col){
