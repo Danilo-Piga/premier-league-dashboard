@@ -25,7 +25,7 @@ The page is styled like a vintage football poster or an old match programme. It 
 
 ## What's on the site
 
-The top menu has four pages. Each one has its own address, so the browser's back button works and you can bookmark any of them.
+The top menu has five pages. Each one has its own address, so the browser's back button works and you can bookmark any of them.
 
 ### All matches (home)
 
@@ -62,6 +62,20 @@ Tabs for **Arsenal, Tottenham, Chelsea and Liverpool**. Each club page has:
 - **Cheat sheet:** what to say when a fan's team lost, won, got a controversial call, or when you get caught out.
 - **Football basics:** a glossary of terms like points, goal difference, top four, relegation, derby, clean sheet and VAR.
 
+### Rules (`#rules`)
+
+The rules of football in plain English, based on the IFAB Laws of the Game 2026/27 and the Premier League's rules for 2026/27. Jump links at the top lead to each section:
+
+- **The basics:** teams, goals, 90 minutes plus added time, and draws.
+- **The officials:** the referee, assistants, fourth official, VAR, and the captain-only rule.
+- **Offside:** a simple diagram and the rule in steps.
+- **Fouls and cards:** fouls, advantage, yellow and red cards, bans, handball, penalties and diving.
+- **Restarts:** kick-offs, throw-ins, goal kicks, corners, free kicks and drop balls.
+- **Squads and subs:** five substitutes, concussion subs, 25-man squads and transfer windows.
+- **How the league works:** points, tie-breakers, European places and relegation.
+- **Rule changes:** the 8-second goalkeeper rule, 5-second restarts, 10-second substitutions and other recent changes.
+- **Sound like you know the rules:** a few lines to use during a match.
+
 ### Following teams
 
 Tap **+ Follow teams** (or **Edit teams**) in the header, type a team name and tap to follow or unfollow. Your choices are saved in your browser (`localStorage`), so they stay on each device. Arsenal is followed by default until you change it.
@@ -89,7 +103,7 @@ While a match is live, scores refresh every minute, and again when you come back
 
 Everything lives in a single file, `index.html`, with its HTML, CSS and JavaScript inline. There is no build step, no framework and no server code. GitHub Pages serves the file as it is.
 
-- **Pages:** one page with hash-based views: no hash for home, `#mine`, `#clubs` and `#talk`. The `render()` function draws the current view into `<main>`.
+- **Pages:** one page with hash-based views: no hash for home, `#mine`, `#clubs`, `#talk` and `#rules`. The `render()` function draws the current view into `<main>`.
 - **Loading data:** `load()` fetches the scoreboard, standings and news at the same time. It then fetches each matchday around today one by one (the feed doesn't accept date ranges). Followed teams and the selected club also get their own schedule and news.
 - **Team list:** built from the standings and scoreboard. The feed's `/teams` endpoint blocks requests from other websites, so it isn't used.
 - **Dark mode:** follows your device setting. On dark backgrounds the page uses ESPN's dark-background crests, for example the white Spurs cockerel.
@@ -159,6 +173,7 @@ The live parts (scores, table, news, positions, form) update on their own. The w
 | `CLUB_ORDER` | The order of the club tabs. Add a team id here and in `CLUBS` to add a new club. |
 | `TALK` | The Observe, Bluff and Pivot lines. |
 | `BASICS` | The football basics glossary. |
+| `RULES` | The Rules page sections. Each section has a title and a list of rule cards. |
 
 A monthly check (on the 1st of each month) reviews each club's static history for new developments, such as manager changes, trophies or big transfers, and updates `CLUBS` when something has changed.
 

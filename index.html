@@ -197,6 +197,26 @@ details.basics dd{margin:0}
 .tb .hd:hover{text-decoration:underline}
 .go{justify-self:start;border:2px solid #2b2420;border-radius:var(--rs);background:var(--gold);color:#2b2420;padding:6px 12px;min-height:38px;font:500 14px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.04em}
 .go:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.rulesp{margin-top:22px}
+.rhead{background:var(--grain),var(--red);color:var(--cream);border:2px solid #2b2420;border-radius:var(--r);box-shadow:5px 5px 0 var(--ink);padding:20px}
+.rhead .kick{font:400 28px/1 Yellowtail,cursive;margin:0}
+.rhead h2{font:400 clamp(32px,5vw,50px)/1.05 "Alfa Slab One",serif;margin:4px 0 8px;text-transform:none;letter-spacing:0;text-shadow:3px 3px 0 #2b2420}
+.rhead>p{margin:0;font:15px/1.45 "Special Elite",monospace;max-width:70ch}
+.rjump{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.rjump a{background:var(--cream);color:#2b2420;border:2px solid #2b2420;border-radius:var(--rs);padding:6px 12px;min-height:38px;display:inline-flex;align-items:center;text-decoration:none;font:500 14px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.04em;box-shadow:2px 2px 0 #2b2420}
+.rjump a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.rsec{margin-top:26px;scroll-margin-top:80px}
+.rsec h3{font:400 26px/1.1 "Alfa Slab One",serif;color:var(--ink);margin:0 0 12px;display:flex;align-items:center;gap:10px}
+.rsec h3:before{content:"";width:16px;height:16px;border-radius:50%;background:var(--sc);border:2px solid var(--ink);flex:none}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px}
+.rcard{background:var(--card);border:2px solid var(--ink);border-top:6px solid var(--sc);border-radius:var(--r);padding:12px 14px;box-shadow:3px 3px 0 var(--ink)}
+.rcard b{font:700 17px/1.2 Oswald,sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.rcard p{margin:6px 0 0;font-size:15px}
+.offsvg{width:100%;max-width:520px;display:block;margin:0 0 6px}
+.offkey{font-size:13px;color:var(--mute);margin:0 0 12px;display:flex;gap:14px}
+.offkey span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(--c);border:1px solid var(--ink)}
+.rtalk{margin:0;padding:14px 16px 14px 34px;background:var(--grain),var(--sage);color:#231e1a;border:2px solid #2b2420;border-radius:var(--r);display:grid;gap:6px;font:17px/1.4 "Special Elite",monospace}
+.rsrc{color:var(--mute);font-size:13px;margin-top:18px}
 footer{color:var(--mute);font-size:13px;padding:20px 0 40px}
 </style>
 </head>
@@ -219,6 +239,7 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 40px}
   <button class="tab" data-view="mine" aria-pressed="false">My teams only</button>
   <button class="tab" data-view="clubs" aria-pressed="false">Clubs</button>
   <button class="tab" data-view="talk" aria-pressed="false">Talk football</button>
+  <button class="tab" data-view="rules" aria-pressed="false">Rules</button>
   <span class="stamp" id="stamp">Loading…</span>
 </div></nav>
 <main class="wrap" id="main"><p class="empty">Loading the latest matches…</p></main>
@@ -245,7 +266,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(follow))}catch(e){}}
 let view='all',teams=[],events=[],table=[],news=[],timer=null;
 const ARS='359';
 try{if(localStorage.getItem(KEY)===null){follow=[ARS];save()}}catch(e){}
-const VIEWS=['all','mine','clubs','talk'];
+const VIEWS=['all','mine','clubs','talk','rules'];
 const viewFromHash=()=>{const h=location.hash.slice(1);return VIEWS.includes(h)?h:h==='arsenal'?'clubs':'all'};
 view=viewFromHash();
 
@@ -352,10 +373,11 @@ function matchLists(list){
 }
 function render(){
   for(const b of document.querySelectorAll('nav .tab'))b.setAttribute('aria-pressed',b.dataset.view===view);
-  document.title=({clubs:'Clubs · ',talk:'Talk football · ',mine:'My teams · '}[view]||'')+'Premier League dashboard';
+  document.title=({clubs:'Clubs · ',talk:'Talk football · ',mine:'My teams · ',rules:'Rules · '}[view]||'')+'Premier League dashboard';
   let h='';
   if(view==='clubs')h=club();
   else if(view==='talk')h=talk()+BASICS;
+  else if(view==='rules')h=rules();
   else if(view==='mine'){
     h=follow.length?teamsBrief()+matchLists(events.filter(isFav)):'<p class="empty">You’re not following any teams yet. Use “Follow teams” above.</p>';
   }else{
@@ -605,6 +627,76 @@ function club(){
   ${cd.news.length?`<h3 class="ah">Latest ${esc(C.name)} news</h3><div class="news">${cd.news.map(a=>`<a href="${esc(a.web)}" target="_blank" rel="noopener">${a.img?`<img data-src="${esc(a.img)}" alt="" loading="lazy">`:'<span></span>'}<span><b>${esc(a.h)}</b><small>${esc(a.d)}</small></span></a>`).join('')}</div>`:''}
   </section>`;
 }
+const RULES=[
+ {k:'the basics',t:'The game in a nutshell',c:'red',items:[
+  ['Two teams of 11','Each side has 10 outfield players and a goalkeeper. A team needs at least 7 players to carry on.'],
+  ['Score more goals','A goal counts when the whole ball crosses the whole goal line, between the posts and under the bar. Goal-line technology tells the referee instantly.'],
+  ['90 minutes','Two halves of 45 minutes, with a 15-minute half-time break. The clock never stops, so the referee adds time at the end of each half for stoppages. That’s “added time” or “stoppage time”.'],
+  ['Only the keeper uses hands','The goalkeeper can handle the ball inside their own penalty area (the big box). Everyone else plays with feet, head and body, but not hands or arms.'],
+  ['Draws are fine in the league','League games can end level. Extra time and penalty shoot-outs only happen in knockout cup games.']]},
+ {k:'the officials',t:'Who’s in charge',c:'blue',items:[
+  ['Referee','Runs the game, gives fouls and cards, and keeps time. Their decision is final unless VAR spots a clear error.'],
+  ['Assistant referees','One on each touchline with a flag, mainly judging offside and when the ball goes out. Still called “linesmen” by most fans.'],
+  ['Fourth official','Stands between the dugouts, handles substitutions and holds up the board showing added time.'],
+  ['VAR','The Video Assistant Referee watches replays in a studio and can step in on four things only: goals, penalties, straight red cards and mistaken identity.'],
+  ['The captain','Only the captain is allowed to approach the referee to discuss a decision. Crowding the referee earns yellow cards.']]},
+ {k:'offside',t:'Offside, explained',c:'gold',offside:true,items:[
+  ['The rule','An attacker is offside if, when a teammate passes the ball to them, they are nearer the opponents’ goal line than both the ball and the second-last defender (usually the last outfield defender, since the keeper is the last).'],
+  ['Only in the opponent’s half','You can’t be offside in your own half, or from a throw-in, goal kick or corner.'],
+  ['Being there isn’t enough','It’s only an offence if the player gets involved: plays the ball, blocks the keeper’s view or interferes with a defender.'],
+  ['Level is onside','Level with the second-last defender counts as onside. Any part of the body you can score with counts; arms and hands don’t.'],
+  ['The punishment','An indirect free kick to the defending team.'],
+  ['Semi-automated offside','Cameras track players’ limbs and draw the lines automatically, so tight offside calls take seconds rather than minutes.']]},
+ {k:'fouls and cards',t:'Fouls, cards and penalties',c:'red',items:[
+  ['Foul','Tripping, pushing, kicking, holding or charging recklessly at an opponent. The other team gets a free kick.'],
+  ['Advantage','If stopping for a foul would hurt the team that was fouled, the referee lets play continue and spreads their arms. They can still book the player later.'],
+  ['Yellow card','A caution: for reckless fouls, dissent, time-wasting, diving, or stopping a promising attack. 5 yellows in the first 19 league games means a one-match ban.'],
+  ['Red card','Sent off, and the team plays with 10. Given for serious foul play, violent conduct, spitting, denying an obvious goal-scoring chance, or offensive language. A straight red brings a ban of one to three matches, depending on the offence.'],
+  ['Two yellows = red','A second yellow in the same game is a red card. That’s a one-match ban.'],
+  ['Handball','Deliberately handling the ball, or making the body “unnaturally bigger” with an arm, is an offence. Accidental handball by an attacker that leads straight to a goal disallows it. Referees take a “less is more” approach.'],
+  ['Penalty','A foul or handball by a defender inside their own penalty area gives a penalty: one shot from 12 yards (11 metres) with only the keeper to beat. The keeper must keep a foot on the line.'],
+  ['Simulation','Diving to win a foul or penalty is a yellow card.']]},
+ {k:'restarts',t:'Restarts',c:'blue',items:[
+  ['Kick-off','Starts each half and restarts play after a goal, from the centre spot.'],
+  ['Throw-in','When the ball crosses a touchline (the long sides), the other team throws it back in with both hands from behind the head, both feet on the ground.'],
+  ['Goal kick','When attackers put the ball over the goal line (not in the goal), the defending team restarts from inside their six-yard box.'],
+  ['Corner','When defenders put it over their own goal line, the attackers take a corner kick. A favourite moment for set-piece goals.'],
+  ['Free kicks','Direct free kicks can be shot straight into the goal. Indirect free kicks (the referee raises an arm) need a second touch first. Opponents must stand 10 yards (9.15m) away.'],
+  ['Drop ball','If the referee stops play for something like an injury, the ball is dropped back to the team that last had it.']]},
+ {k:'squads and subs',t:'Squads and substitutes',c:'gold',items:[
+  ['Matchday squad','Each team names 11 starters and up to 9 substitutes.'],
+  ['Five subs','Each team can make 5 substitutions, in no more than 3 stoppages during the game (half-time doesn’t count). A player who comes off can’t return.'],
+  ['Concussion subs','A team can make up to two extra permanent substitutions for suspected concussion. The opposition then gets the same number of extra changes.'],
+  ['Season squad','Each club registers a squad of up to 25 senior players, and at least 8 must be “homegrown”, trained in England or Wales for three years before turning 21.'],
+  ['Transfer windows','Clubs can only sign players in the summer window and in January.']]},
+ {k:'how the league works',t:'How the Premier League works',c:'red',items:[
+  ['20 teams, 38 games','Every club plays every other club twice, once at home and once away, from August to May.'],
+  ['Points','A win is 3 points, a draw is 1 and a loss is 0.'],
+  ['Tie-breakers','If teams finish level on points, they are split by goal difference, then goals scored, then the head-to-head record between them.'],
+  ['Champions','The team with the most points after 38 games wins the title. There is no final.'],
+  ['Europe','The top four (sometimes five, if English clubs did well in Europe the year before) qualify for the Champions League. The next places, plus the FA Cup and League Cup winners, go into the Europa League and Conference League.'],
+  ['Relegation','The bottom three drop to the Championship. Three clubs come up: the top two automatically and one through the play-offs.'],
+  ['Hot days','If kick-off is above 30°C, the referee pauses each half for a drinks break.']]},
+ {k:'rule changes',t:'New and recent rule changes',c:'blue',items:[
+  ['5-second restarts','Referees count down 5 seconds on slow throw-ins and goal kicks. Too slow, and a throw-in goes to the other team, while a delayed goal kick becomes a corner to the opponents.'],
+  ['8-second keepers (since 2025/26)','Goalkeepers holding the ball for more than 8 seconds give away a corner. The referee counts down the last five seconds with a hand.'],
+  ['10-second subs','A substituted player has 10 seconds to leave the pitch. If they dawdle, their replacement can’t come on until a minute has passed.'],
+  ['Injured players sit out a minute','A player who gets treatment on the pitch must stay off for at least one minute after play restarts, up from 30 seconds.'],
+  ['Goalkeeper “time-outs” (trial)','If play stops for a goalkeeper injury, the manager must send off an outfield player for a minute too. This stops teams using a keeper injury as a secret team talk.'],
+  ['VAR and second yellows','VAR can now overturn a second yellow card that was clearly wrong.'],
+  ['Hair pulling','A deliberate, violent hair pull is a red card. A lesser one is a yellow.'],
+  ['Holding at corners','Referees have been told to penalise defenders grappling attackers at set pieces, and attackers impeding the goalkeeper.']]}
+];
+const RULE_TALK=['“The keeper’s eight seconds were up there, surely that’s a corner?”','“Was he even interfering with play, though?”','“That’s never a penalty, he was going down before the contact.”','“They’ve made all five subs already, nothing left on the bench.”','“Clear and obvious? VAR took four minutes to decide.”'];
+function rules(){
+  const off=`<svg class="offsvg" viewBox="0 0 320 150" role="img" aria-label="Diagram: the attacker is offside because they are past the last defender when the ball is played"><rect x="1" y="1" width="318" height="148" rx="10" fill="#8fb36b" stroke="#2b2420" stroke-width="2"/><rect x="300" y="45" width="18" height="60" fill="none" stroke="#f4ecd8" stroke-width="3"/><line x1="214" y1="2" x2="214" y2="148" stroke="#2b2420" stroke-width="2" stroke-dasharray="6 5"/><text x="208" y="16" text-anchor="end" font-family="Special Elite,monospace" font-size="11" fill="#2b2420">last defender</text><circle cx="306" cy="75" r="9" fill="#c79a2a" stroke="#2b2420" stroke-width="2"/><circle cx="214" cy="95" r="9" fill="#7f9cba" stroke="#2b2420" stroke-width="2"/><circle cx="245" cy="55" r="9" fill="#df5a3c" stroke="#2b2420" stroke-width="2"/><text x="245" y="38" text-anchor="middle" font-family="Oswald,sans-serif" font-size="12" font-weight="700" fill="#2b2420">OFFSIDE</text><circle cx="90" cy="100" r="9" fill="#df5a3c" stroke="#2b2420" stroke-width="2"/><circle cx="104" cy="104" r="4" fill="#fff" stroke="#2b2420"/><line x1="110" y1="100" x2="232" y2="60" stroke="#2b2420" stroke-width="2" marker-end="url(#ah)"/><defs><marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#2b2420"/></marker></defs><text x="90" y="128" text-anchor="middle" font-family="Special Elite,monospace" font-size="11" fill="#2b2420">pass played</text></svg><p class="offkey"><span style="--c:#df5a3c">Attackers</span><span style="--c:#7f9cba">Defender</span><span style="--c:#c79a2a">Keeper</span></p>`;
+  return `<section class="rulesp"><div class="rhead"><p class="kick">the laws of the game</p><h2>The rules, in plain English</h2><p>Everything you need to follow a Premier League match, from offside to VAR. Football’s rules are called the Laws of the Game, and there are 17 of them. Here’s what matters.</p>
+  <div role="navigation" class="rjump" aria-label="Jump to a section">${RULES.map((s,i)=>`<a href="#rules" data-jump="r${i}">${esc(s.k)}</a>`).join('')}</div></div>
+  ${RULES.map((s,i)=>`<section class="rsec" id="r${i}" style="--sc:var(--${s.c})"><h3>${esc(s.t)}</h3>${s.offside?off:''}<div class="rgrid">${s.items.map(([a,b])=>`<div class="rcard"><b>${esc(a)}</b><p>${esc(b)}</p></div>`).join('')}</div></section>`).join('')}
+  <section class="rsec" style="--sc:var(--sage)"><h3>Sound like you know the rules</h3><ul class="rtalk">${RULE_TALK.map(l=>`<li>${esc(l)}</li>`).join('')}</ul></section>
+  <p class="rsrc">Based on the IFAB Laws of the Game 2026/27 and the Premier League’s rules for the 2026/27 season.</p></section>`;
+}
+
 const BASICS=`<details class="basics" open><summary>Football basics: the words people use</summary><dl>
 <dt>The season</dt><dd>20 teams each play 38 games, August to May. Win = 3 points, draw = 1, loss = 0. Most points at the end wins the league.</dd>
 <dt>P W D L GD Pts</dt><dd>Played, won, drawn, lost, goal difference (goals scored minus conceded, used as a tiebreak), points.</dd>
@@ -674,7 +766,7 @@ const openClub=id=>{clubSel=id;try{localStorage.setItem(KEY+'-club',id)}catch(e)
 window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{if(events.length)render()});
 addEventListener('hashchange',()=>{const v=viewFromHash();if(v!==view){view=v;render()}});
 $('refresh').onclick=load;
-$('main').onclick=ev=>{const gc=ev.target.closest('[data-goclub]');if(gc){if(CLUBS[gc.dataset.goclub])openClub(gc.dataset.goclub);return}const ct=ev.target.closest('.ctab');if(ct){clubSel=ct.dataset.club;try{localStorage.setItem(KEY+'-club',clubSel)}catch(e){};const y=scrollY;const go=()=>{render();scrollTo(0,y)};if(clubData[clubSel])go();else{render();scrollTo(0,y);loadClub(clubSel).then(go)}return}const b=ev.target.closest('.hl');if(b)openVideos(b.dataset.ev);const m=ev.target.closest('.more');if(m){const k=m.dataset.k,l=k==='pivot'?window.__piv:TALK[k].l,el=$('ln-'+k),cur=el.textContent;let n;do{n='“'+pick(l)+'”'}while(n===cur&&l.length>1);el.textContent=n}};
+$('main').onclick=ev=>{const jp=ev.target.closest('[data-jump]');if(jp){ev.preventDefault();document.getElementById(jp.dataset.jump)?.scrollIntoView({behavior:'smooth'});return}const gc=ev.target.closest('[data-goclub]');if(gc){if(CLUBS[gc.dataset.goclub])openClub(gc.dataset.goclub);return}const ct=ev.target.closest('.ctab');if(ct){clubSel=ct.dataset.club;try{localStorage.setItem(KEY+'-club',clubSel)}catch(e){};const y=scrollY;const go=()=>{render();scrollTo(0,y)};if(clubData[clubSel])go();else{render();scrollTo(0,y);loadClub(clubSel).then(go)}return}const b=ev.target.closest('.hl');if(b)openVideos(b.dataset.ev);const m=ev.target.closest('.more');if(m){const k=m.dataset.k,l=k==='pivot'?window.__piv:TALK[k].l,el=$('ln-'+k),cur=el.textContent;let n;do{n='“'+pick(l)+'”'}while(n===cur&&l.length>1);el.textContent=n}};
 $('mine').onclick=ev=>{
   if(ev.target.closest('#addt')){$('tq').value='';renderPicks();$('pickdlg').showModal();$('tq').focus();return}
   if(ev.target.closest('.chip'))setTab(true);
