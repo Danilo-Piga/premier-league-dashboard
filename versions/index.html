@@ -5,24 +5,24 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Version history · Premier League dashboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Oswald:wght@500;700&family=Yellowtail&family=Special+Elite&family=Barlow:wght@400;500;600&family=Archivo:wght@500;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@1,800;1,900&family=Big+Shoulders+Display:wght@700;800;900&family=Questrial&family=Yellowtail&family=Archivo:wght@500;800;900&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#efe6d2;--card:#f7f1e3;--ink:#2b2420;--mute:#6f6458;--red:#e5614a;--blue:#3a6fb0;--gold:#c79a2a;--swiss:#20b15a;--cream:#f4ecd8;--r:14px;--dots:radial-gradient(rgba(43,36,32,.11) 1px,transparent 1.4px) 0 0/5px 5px}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Questrial,sans-serif}
 a{color:inherit}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
 header{background:var(--dots),var(--red);color:var(--cream);position:relative}
 header:after{content:"";display:block;height:14px;background:repeating-conic-gradient(#2b2420 0 25%,var(--cream) 0 50%) 0 0/14px 14px}
 .hgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px;padding:34px 0 26px;align-items:end}
 .kick{font:400 32px/1 Yellowtail,cursive;margin:0}
-h1{font:400 clamp(40px,7vw,72px)/1 "Alfa Slab One",serif;margin:4px 0 10px;text-shadow:3px 3px 0 #2b2420}
-.sub{margin:0;font:16px/1.45 "Special Elite",monospace;max-width:60ch}
+h1{font:italic 900 clamp(40px,7vw,72px)/1 Kanit,sans-serif;margin:4px 0 10px;text-shadow:3px 3px 0 #2b2420}
+.sub{margin:0;font:16px/1.45 Questrial,sans-serif;max-width:60ch}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);border:2px solid var(--cream);border-radius:10px;overflow:hidden}
 .stats div{padding:12px 14px;border-left:2px solid var(--cream)}.stats div:first-child{border-left:0}
 .stats b{display:block;font:900 clamp(34px,5vw,52px)/1 Archivo,sans-serif;letter-spacing:-.03em}
-.stats small{font:500 12px Oswald,sans-serif;letter-spacing:.1em;text-transform:uppercase}
-.back{display:inline-block;margin-top:14px;color:var(--cream);font:500 13px Oswald,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.stats small{font:400 12px Questrial,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.back{display:inline-block;margin-top:14px;color:var(--cream);font:400 13px Questrial,sans-serif;letter-spacing:.08em;text-transform:uppercase}
 main{padding:30px 0 60px}
 .how{margin-top:24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-bottom:30px}
 .how div{background:#2b2420;color:var(--cream);border-radius:var(--r);padding:14px 16px}
@@ -31,25 +31,25 @@ main{padding:30px 0 60px}
 .build{display:grid;grid-template-columns:120px minmax(0,1fr);gap:22px;padding:28px 0;border-top:2px solid var(--ink)}
 .bn{position:sticky;top:16px;align-self:start;display:grid;justify-items:start;gap:8px}
 .circ{width:96px;height:96px;border-radius:50%;background:var(--swiss);display:grid;place-items:center;align-content:center;line-height:.9}
-.circ small{font:500 11px Oswald,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.circ small{font:400 11px Questrial,sans-serif;letter-spacing:.12em;text-transform:uppercase}
 .circ b{font:900 46px Archivo,sans-serif;letter-spacing:-.04em}
 .build.now .circ{background:var(--red);color:var(--cream)}
-.date{font:500 12px Oswald,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
-.code{font:13px "Special Elite",monospace;color:var(--mute)}
+.date{font:400 12px Questrial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.code{font:13px Questrial,sans-serif;color:var(--mute)}
 .btxt h2{font:900 clamp(24px,3vw,34px)/1.05 Archivo,sans-serif;letter-spacing:-.02em;margin:0 0 8px}
 .btxt ul{margin:0 0 16px;padding-left:20px;display:grid;gap:4px;max-width:80ch}
-.tag{display:inline-block;background:var(--ink);color:var(--cream);border-radius:20px;padding:1px 10px;font:500 11px Oswald,sans-serif;letter-spacing:.1em;text-transform:uppercase;margin:0 6px 8px 0}
+.tag{display:inline-block;background:var(--ink);color:var(--cream);border-radius:20px;padding:1px 10px;font:400 11px Questrial,sans-serif;letter-spacing:.1em;text-transform:uppercase;margin:0 6px 8px 0}
 .shots{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,.8fr) minmax(0,2.2fr);gap:12px;align-items:start}
 .shots figure{margin:0;border:2px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--card);box-shadow:3px 3px 0 var(--ink)}
 .shots button{display:block;border:0;padding:0;background:none;width:100%;cursor:zoom-in}
 .shots img{display:block;width:100%;height:auto;aspect-ratio:var(--ar);object-fit:cover;object-position:top}
-.shots figcaption{font:500 11px Oswald,sans-serif;letter-spacing:.1em;text-transform:uppercase;padding:5px 9px;border-top:2px solid var(--ink)}
+.shots figcaption{font:400 11px Questrial,sans-serif;letter-spacing:.1em;text-transform:uppercase;padding:5px 9px;border-top:2px solid var(--ink)}
 .pre{background:var(--card);border:2px dashed var(--ink);border-radius:var(--r);padding:16px 18px}
 @media(max-width:760px){.hgrid{grid-template-columns:1fr}.build{grid-template-columns:1fr}.bn{position:static;grid-auto-flow:column;align-items:center}.circ{width:72px;height:72px}.circ b{font-size:34px}.shots{grid-template-columns:1fr 1fr}.shots figure:last-child{grid-column:1/-1}}
 dialog{border:0;padding:0;background:transparent;max-width:96vw;max-height:94vh}
 dialog::backdrop{background:rgba(29,25,21,.88)}
 dialog img{display:block;max-width:96vw;max-height:88vh;border-radius:10px}
-dialog p{color:var(--cream);font:500 13px Oswald,sans-serif;letter-spacing:.08em;text-transform:uppercase;text-align:center;margin:8px 0 0}
+dialog p{color:var(--cream);font:400 13px Questrial,sans-serif;letter-spacing:.08em;text-transform:uppercase;text-align:center;margin:8px 0 0}
 .build{opacity:0;transform:translateY(20px);transition:opacity .6s,transform .7s cubic-bezier(.2,.8,.2,1)}
 .build.in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.build{opacity:1;transform:none;transition:none}}
@@ -81,7 +81,8 @@ footer{color:var(--mute);font-size:13px;padding:10px 0 40px}
 <dialog id="lb"><img id="lbi" alt=""><p id="lbc"></p></dialog>
 <script>
 const BUILDS=[
- {n:11,date:'2026-12-20',time:'21:55',title:'Engraved stadium drawings',tags:['Illustration'],notes:['Stadium drawings on the club pages redrawn in an engraved, single-ink style: fine hatching, rows of seats, cantilevered roofs and shaded walls.','Mown pitch stripes with white markings, a hatched shadow, and floodlight pylons at the open corners of Stamford Bridge and Anfield.'],feature:'All four engraved grounds'},
+ {n:12,date:'2026-12-20',time:'22:05',title:'New typefaces from old match programmes',tags:['Design','Type'],notes:['Headings inspired by 1970s Everton and Arsenal programme covers. Page titles and score headlines use Kanit Black Italic, a free stand-in for VT Redzone Classic.','Section headings use Big Shoulders Display, a stand-in for the Art Deco Prohibition.','Body text, labels and buttons use Questrial, a stand-in for ITC Avant Garde Gothic.'],feature:'Font specimen'},
+ {n:11,date:'2026-12-20',time:'21:55',code:'fc9a3ce',title:'Engraved stadium drawings',tags:['Illustration'],notes:['Stadium drawings on the club pages redrawn in an engraved, single-ink style: fine hatching, rows of seats, cantilevered roofs and shaded walls.','Mown pitch stripes with white markings, a hatched shadow, and floodlight pylons at the open corners of Stamford Bridge and Anfield.'],feature:'All four engraved grounds'},
  {n:10,date:'2026-12-20',time:'21:40',code:'d8cb1c0',title:'Player illustration fixes',tags:['Illustration','Fix'],notes:['The kicking player’s knee now bends the right way as he strikes the ball.','Shorts on every illustrated player now reach right to the top of the legs.'],feature:'All ten player poses'},
  {n:9,date:'2026-12-20',time:'21:25',code:'58973d3',title:'Build numbers and this version history',tags:['Process'],notes:['A build number in the footer of every page, linking here.','This version history page, with screenshots of every build.','Removed the Matchday moments panel from the home page.'],feature:'Footer build badge'},
  {n:8,date:'2026-12-20',time:'21:05',code:'c070b48',title:'Swiss style, illustrations and stadiums',tags:['Design','Illustration'],notes:['Upcoming fixtures became Swiss departures-board cards with a sequential intro animation.','Flat player illustrations in club kits, and engraved-style stadium drawings on the club pages.','A Swiss station clock showing your team’s next kick-off.','Contrast fixes: white crests on clashing colours, stat bars on a cream panel, darker pitch hatching.'],feature:'Stadium drawing on a club page'},

@@ -189,11 +189,11 @@ A monthly check (on the 1st of each month) reviews each club's static history fo
 | Mustard gold | `#c79a2a` |
 | Cream paper | `#f4ecd8` |
 | Ink | `#2b2420` |
-| Headline font | Alfa Slab One |
-| Labels and buttons | Oswald (caps) |
+| Page titles and score headlines | Kanit Black Italic (free stand-in for VT Redzone Classic) |
+| Section headings | Big Shoulders Display (stand-in for Prohibition) |
+| Body, labels and buttons | Questrial (stand-in for ITC Avant Garde Gothic) |
 | Script accents | Yellowtail |
-| Typewriter text | Special Elite |
-| Body text | Barlow |
+| Numbers and Swiss cards | Archivo |
 
 | Scoreboard numbers and headings | Archivo (900) |
 
