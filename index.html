@@ -7,6 +7,7 @@
 <meta name="claude:search" content="A Premier League football dashboard with live scores, results, fixtures, the league table, news and match highlight clips. It adds plain-English talking points and an observe, bluff, pivot guide for chatting about football without following it. Styled like a vintage football poster and matchday programme.">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://use.typekit.net/zhp5rto.css">
 <link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@1,800;1,900&family=Big+Shoulders+Display:wght@700;800;900&family=Questrial&family=Yellowtail&family=Archivo:wght@500;800;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ece4d2,#1d1915);--card:light-dark(#f7f1e3,#28231d);--ink:light-dark(#2b2420,#f1e8d6);--mute:light-dark(#6f6458,#b7aa96);--line:light-dark(#2b242033,#f1e8d633);--red:#df5a3c;--sage:#9b9a6c;--blue:#7f9cba;--gold:#c79a2a;--cream:#f4ecd8;--pitch:var(--red);--acc:var(--gold);--live:#d63a24;--r:14px;--rs:10px;--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .25 0 0 0 0 .2 0 0 0 0 .15 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
@@ -38,7 +39,7 @@ nav .wrap{display:flex;gap:6px;align-items:center;padding-top:8px;padding-bottom
 .tab[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .stamp{margin-left:auto;color:var(--mute);font:14px Questrial,sans-serif}
 main{padding:10px 0 60px}
-h2{font:800 36px/1.1 "Big Shoulders Display",sans-serif;text-transform:uppercase;letter-spacing:.03em;margin:30px 0 12px;display:flex;align-items:center;gap:10px}
+h2{font:400 36px/1.1 prohibition,"Big Shoulders Display",sans-serif;text-transform:uppercase;letter-spacing:.03em;margin:30px 0 12px;display:flex;align-items:center;gap:10px}
 h3{font:15px/1.2 Questrial,sans-serif;color:var(--mute);margin:18px 0 8px}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--live);animation:pulse 1.4s infinite}
 @keyframes pulse{50%{opacity:.3}}
@@ -64,7 +65,7 @@ h3{font:15px/1.2 Questrial,sans-serif;color:var(--mute);margin:18px 0 8px}
 dialog{border:2px solid var(--ink);border-radius:6px;padding:0;width:min(960px,96vw);max-height:92vh;background:var(--card);color:var(--ink)}
 dialog::backdrop{background:rgba(0,0,0,.7)}
 .dh{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}
-.dh h4{margin:0;font:800 29px/1.1 "Big Shoulders Display",sans-serif;text-transform:uppercase}
+.dh h4{margin:0;font:400 29px/1.1 prohibition,"Big Shoulders Display",sans-serif;text-transform:uppercase}
 .x{border:0;background:var(--line);color:var(--ink);border-radius:50%;width:44px;height:44px;font-size:22px;flex:none}
 .db{padding:16px 18px;overflow:auto;max-height:calc(92vh - 74px)}
 video{width:100%;aspect-ratio:16/9;background:#000;border-radius:12px}
@@ -126,7 +127,7 @@ td.p{font-weight:800}
 .ars>*:not(.ars-head){margin-left:20px;margin-right:20px}
 .ars-now{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;margin-top:16px}
 .ars-now ul{margin:0;padding-left:20px;display:grid;gap:6px}
-.ars-now h3,.ah{font:900 28px/1.1 "Big Shoulders Display",sans-serif;color:var(--red);margin:22px 0 10px}
+.ars-now h3,.ah{font:400 28px/1.1 prohibition,"Big Shoulders Display",sans-serif;color:var(--red);margin:22px 0 10px}
 .ars-now h3{margin-top:4px}
 .form{margin:10px 0 0;display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--mute)}
 .form span{border-radius:7px;display:inline-grid;place-items:center;width:28px;height:28px;border:2px solid #2b2420;font:400 14px Questrial,sans-serif;color:#2b2420}
@@ -135,16 +136,16 @@ td.p{font-weight:800}
 .eras li{position:relative;padding:0 0 16px 18px}
 .eras li:before{content:"";position:absolute;left:-11px;top:4px;width:14px;height:14px;background:var(--red);border:2px solid var(--ink);border-radius:50%}
 .eras .yr{display:block;font:15px Questrial,sans-serif;color:var(--mute)}
-.eras b{font:800 22px/1.2 "Big Shoulders Display",sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.eras b{font:400 22px/1.2 prohibition,"Big Shoulders Display",sans-serif;text-transform:uppercase;letter-spacing:.02em}
 .eras p{margin:4px 0 0;max-width:70ch}
 .troph{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
 .troph div{border:2px solid var(--ink);border-radius:var(--r);background:var(--bg);padding:12px 14px;display:grid;gap:2px}
 .troph .n{font:italic 900 48px/1 Kanit,sans-serif;color:var(--gold);text-shadow:2px 2px 0 var(--ink)}
-.troph b{font:800 19px "Big Shoulders Display",sans-serif;text-transform:uppercase}
+.troph b{font:400 19px prohibition,"Big Shoulders Display",sans-serif;text-transform:uppercase}
 .troph small{color:var(--mute);font-size:13px}
 .legends{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
 .legends div{border-top:4px solid var(--red);border-radius:var(--rs);background:var(--bg);padding:10px 12px}
-.legends b{font:800 22px "Big Shoulders Display",sans-serif;text-transform:uppercase;display:block}
+.legends b{font:400 22px prohibition,"Big Shoulders Display",sans-serif;text-transform:uppercase;display:block}
 .legends small{font:13px Questrial,sans-serif;color:var(--mute)}
 .legends p{margin:6px 0 0;font-size:15px}
 .lingo{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr);gap:6px 14px}
@@ -165,7 +166,7 @@ details.basics dd{margin:0}
 .talk>p{margin:0 0 14px;font:16px Questrial,sans-serif;color:#231e1a}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
 .step{background:var(--cream);border:2px solid #2b2420;box-shadow:3px 3px 0 #2b2420;border-radius:var(--r);padding:14px 16px;display:grid;gap:8px;align-content:start}
-.step h3{color:var(--red);margin:0;font:900 30px/1.1 "Big Shoulders Display",sans-serif}
+.step h3{color:var(--red);margin:0;font:400 30px/1.1 prohibition,"Big Shoulders Display",sans-serif}
 .step small{color:#6f6458;font-size:14px}
 .line{font:19px/1.35 Questrial,sans-serif;font-weight:600;line-height:1.35;min-height:3em}
 .more{justify-self:start;border:2px solid #2b2420;border-radius:var(--rs);background:transparent;color:#2b2420;font:400 14px Questrial,sans-serif;text-transform:uppercase;padding:8px 14px;min-height:40px;font-weight:600}
@@ -188,7 +189,7 @@ details.basics dd{margin:0}
 .tb{background:var(--grain),var(--card);border:2px solid var(--ink);border-radius:var(--r);box-shadow:4px 4px 0 var(--ink);padding:14px 16px;display:grid;gap:8px;align-content:start}
 .tbh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .tbh img{width:34px;height:34px;filter:saturate(.75) sepia(.15)}
-.tbh b{font:800 25px/1 "Big Shoulders Display",sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.tbh b{font:400 25px/1 prohibition,"Big Shoulders Display",sans-serif;text-transform:uppercase;letter-spacing:.02em}
 .tbh .form{margin:0 0 0 auto;gap:4px}.tbh .form span{width:24px;height:24px;font-size:12px}
 .tb ul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:15px}
 .tb .lv{color:var(--live)}
@@ -206,11 +207,11 @@ details.basics dd{margin:0}
 .rjump a{background:var(--cream);color:#2b2420;border:2px solid #2b2420;border-radius:var(--rs);padding:6px 12px;min-height:38px;display:inline-flex;align-items:center;text-decoration:none;font:400 14px Questrial,sans-serif;text-transform:uppercase;letter-spacing:.04em;box-shadow:2px 2px 0 #2b2420}
 .rjump a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .rsec{margin-top:26px;scroll-margin-top:80px}
-.rsec h3{font:900 32px/1.1 "Big Shoulders Display",sans-serif;color:var(--ink);margin:0 0 12px;display:flex;align-items:center;gap:10px}
+.rsec h3{font:400 32px/1.1 prohibition,"Big Shoulders Display",sans-serif;color:var(--ink);margin:0 0 12px;display:flex;align-items:center;gap:10px}
 .rsec h3:before{content:"";width:16px;height:16px;border-radius:50%;background:var(--sc);border:2px solid var(--ink);flex:none}
 .rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px}
 .rcard{background:var(--card);border:2px solid var(--ink);border-top:6px solid var(--sc);border-radius:var(--r);padding:12px 14px;box-shadow:3px 3px 0 var(--ink)}
-.rcard b{font:800 20px/1.2 "Big Shoulders Display",sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.rcard b{font:400 20px/1.2 prohibition,"Big Shoulders Display",sans-serif;text-transform:uppercase;letter-spacing:.02em}
 .rcard p{margin:6px 0 0;font-size:15px}
 .offsvg{width:100%;max-width:520px;display:block;margin:0 0 6px}
 .offkey{font-size:13px;color:var(--mute);margin:0 0 12px;display:flex;gap:14px}
@@ -235,7 +236,7 @@ header:before{content:"";position:absolute;inset:10px 10px 24px;border:1.5px sol
 .pfoot i{flex:1;border-top:1.5px dashed rgba(244,236,216,.7)}
 .pfoot .scr{font:400 22px/1 Yellowtail,cursive;letter-spacing:0;text-transform:none;border-bottom:1.5px solid rgba(244,236,216,.7);padding-bottom:2px}
 @media(max-width:600px){.pennant{width:58px;padding:10px 0 12px}.pennant b{font-size:23px}.pfoot .hide-s{display:none}}
-main>h2,.tbs>h2,.ltab>h2,main>section>h2{font:900 clamp(30px,3.8vw,42px)/1 "Big Shoulders Display",sans-serif;letter-spacing:-.01em}
+main>h2,.tbs>h2,.ltab>h2,main>section>h2{font:400 clamp(30px,3.8vw,42px)/1 prohibition,"Big Shoulders Display",sans-serif;letter-spacing:-.01em}
 main>h2:after,.tbs>h2:after,.ltab>h2:after,main>section>h2:after{content:"";flex:1;min-width:20px;border-bottom:2px dashed var(--line);transform:translateY(-4px)}
 h1{letter-spacing:-.01em}
 /* Split-colour score cards */
@@ -295,7 +296,7 @@ h1{letter-spacing:-.01em}
 .ranim{margin:0 0 14px;border:2px solid #2b2420;border-radius:var(--r);overflow:hidden;background:#2b2420;box-shadow:4px 4px 0 var(--ink);max-width:720px}
 .ranim svg{display:block;width:100%;height:auto}
 .ranim figcaption{background:var(--card);color:var(--ink);padding:10px 14px 12px;font-size:15px;display:grid;gap:4px;border-top:2px solid #2b2420}
-.ranim figcaption b{font:900 22px "Big Shoulders Display",sans-serif;letter-spacing:-.01em}
+.ranim figcaption b{font:400 22px prohibition,"Big Shoulders Display",sans-serif;letter-spacing:-.01em}
 .replay{justify-self:start;margin-top:4px;border:2px solid var(--ink);border-radius:var(--rs);background:transparent;color:var(--ink);padding:4px 12px;min-height:34px;font:400 13px Questrial,sans-serif;text-transform:uppercase;letter-spacing:.05em}
 .replay:focus-visible{outline:3px solid var(--acc)}
 .rlay{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;align-items:start}
@@ -436,7 +437,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safe=u=>/^https:\/\//.test(u||'')?u:'';
 // Bump on every release, and add a matching entry to versions/index.html
-const BUILD={n:13,date:'2026-12-20'};
+const BUILD={n:14,date:'2026-12-21'};
 const KEY='pl-dash-follow';
 let follow=[];try{follow=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(follow))}catch(e){}};

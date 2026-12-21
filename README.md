@@ -190,7 +190,7 @@ A monthly check (on the 1st of each month) reviews each club's static history fo
 | Cream paper | `#f4ecd8` |
 | Ink | `#2b2420` |
 | Page titles and score headlines | Kanit Black Italic (free stand-in for VT Redzone Classic) |
-| Section headings | Big Shoulders Display (stand-in for Prohibition) |
+| Section headings | Prohibition from Adobe Fonts (web project `zhp5rto`, loaded from use.typekit.net), with Big Shoulders Display as the fallback |
 | Body, labels and buttons | Questrial (stand-in for ITC Avant Garde Gothic) |
 | Script accents | Yellowtail |
 | Numbers and Swiss cards | Archivo |
