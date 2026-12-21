@@ -122,12 +122,12 @@ td.p{font-weight:800}
 .ctab[aria-pressed=true]{background:var(--gold)}
 .ctab:focus-visible{outline:3px solid var(--cream);outline-offset:2px}
 .ars-head .kick{font:400 28px/1 Yellowtail,cursive;margin:0}
-.ars-head h2{font:italic 900 clamp(36px,6vw,56px)/1 Kanit,sans-serif;margin:4px 0 6px;text-transform:none;letter-spacing:0;text-shadow:3px 3px 0 #2b2420}
+.ars-head h2{font:700 clamp(36px,6vw,56px)/1 "itc-avant-garde-gothic-pro",Questrial,sans-serif;margin:4px 0 6px;text-transform:none;letter-spacing:-.02em;text-shadow:3px 3px 0 #2b2420}
 .ars-head p{margin:0;font:15px/1.4 Questrial,sans-serif}
 .ars>*:not(.ars-head){margin-left:20px;margin-right:20px}
 .ars-now{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;margin-top:16px}
 .ars-now ul{margin:0;padding-left:20px;display:grid;gap:6px}
-.ars-now h3,.ah{font:400 28px/1.1 prohibition,"Big Shoulders Display",sans-serif;color:var(--red);margin:22px 0 10px}
+.ars-now h3,.ah{font:700 24px/1.1 "itc-avant-garde-gothic-pro",Questrial,sans-serif;letter-spacing:-.01em;color:var(--red);margin:22px 0 10px}
 .ars-now h3{margin-top:4px}
 .form{margin:10px 0 0;display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--mute)}
 .form span{border-radius:7px;display:inline-grid;place-items:center;width:28px;height:28px;border:2px solid #2b2420;font:400 14px Questrial,sans-serif;color:#2b2420}
@@ -372,7 +372,7 @@ h1{letter-spacing:-.01em}
 /* Stadium block */
 .stadium{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:center;background:#efe6d2;color:#2b2420;border:2px solid #2b2420;border-radius:var(--r);padding:14px 18px;margin-top:6px}
 .stad{width:100%;height:auto;display:block}
-.stad-name{font:italic 900 clamp(22px,3vw,30px)/1 Kanit,sans-serif;letter-spacing:-.02em;margin:0 0 10px;color:var(--cc,#2b2420)}
+.stad-name{font:700 clamp(22px,3vw,30px)/1 "itc-avant-garde-gothic-pro",Questrial,sans-serif;letter-spacing:-.02em;margin:0 0 10px;color:var(--cc,#2b2420)}
 .stad-grid{display:grid;grid-template-columns:1fr 1fr;border-top:2px solid #2b2420;border-bottom:2px solid #2b2420}
 .stad-grid div{padding:8px 0}.stad-grid div+div{border-left:2px solid #2b2420;padding-left:12px}
 .stad-grid small{display:block;font:400 11px Questrial,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#6f6458}
@@ -437,7 +437,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safe=u=>/^https:\/\//.test(u||'')?u:'';
 // Bump on every release, and add a matching entry to versions/index.html
-const BUILD={n:14,date:'2026-12-21'};
+const BUILD={n:15,date:'2026-12-21'};
 const KEY='pl-dash-follow';
 let follow=[];try{follow=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(follow))}catch(e){}};
