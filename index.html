@@ -437,7 +437,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safe=u=>/^https:\/\//.test(u||'')?u:'';
 // Bump on every release, and add a matching entry to versions/index.html
-const BUILD={n:15,date:'2026-12-21'};
+const BUILD={n:16,date:'2026-12-22'};
 const KEY='pl-dash-follow';
 let follow=[];try{follow=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(follow))}catch(e){}};
@@ -472,6 +472,8 @@ function imgURL(u){
 const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':!!window.matchMedia?.('(prefers-color-scheme: dark)').matches};
 // ESPN serves a dark-background version of each crest (white Spurs cockerel); use it on dark cards
 const lg=u=>u&&isDark()?u.replace(/\/soccer\/500\/(\d+\.png)/,'/soccer/500-dark/$1'):u;
+// Some clubs (e.g. Coventry) have no dark-mode crest on ESPN: fall back to the normal one if it fails.
+document.addEventListener('error',e=>{const i=e.target;if(i&&i.tagName==='IMG'&&i.src.includes('/500-dark/'))i.src=i.src.replace('/500-dark/','/500/')},true);
 function hydrate(root){for(const im of root.querySelectorAll('img[data-src]')){const u=im.dataset.src;im.removeAttribute('data-src');imgURL(u).then(d=>{if(d)im.src=d;else im.style.visibility='hidden'})}}
 new MutationObserver(()=>hydrate(document)).observe(document.body,{childList:true,subtree:true});
 const ymd=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
