@@ -183,7 +183,8 @@ details.basics dd{margin:0}
 .cheat td:nth-child(2){font-weight:600}
 .lead{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:start}
 .lead .brief{margin-top:22px}
-.lcol .tbs h2{margin-top:24px}
+.lcol .tbs h2,.lcol .livenow h2{margin-top:24px}
+.livenow .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}
 @media(max-width:700px){nav .wrap{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.tab{flex:none;padding:8px 10px}.stamp{flex:none}}
 .ltab h2{margin-top:22px}
 .ltab table{font-size:14px}.ltab th,.ltab td{padding:5px 7px}
@@ -440,7 +441,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safe=u=>/^https:\/\//.test(u||'')?u:'';
 // Bump on every release, and add a matching entry to versions/index.html
-const BUILD={n:17,date:'2026-12-22'};
+const BUILD={n:18,date:'2026-12-23'};
 const KEY='pl-dash-follow';
 let follow=[];try{follow=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(follow))}catch(e){}};
@@ -753,8 +754,9 @@ function group(list){
 }
 
 function newsHTML(list){return `<div class="news">${list.map(a=>`<a href="${esc(a.web)}" target="_blank" rel="noopener">${a.img?`<img data-src="${esc(a.img)}" alt="" loading="lazy">`:'<span></span>'}<span><b>${esc(a.h)}</b><small>${esc(a.d||'')}</small></span></a>`).join('')}</div>`}
-function matchLists(list){
-  const live=list.filter(e=>e.state==='in');
+function liveHTML(list){const live=list.filter(e=>e.state==='in');return live.length?`<section class="livenow"><h2><span class="dot"></span>Live now</h2><div class="grid">${live.sort(favFirst).map(card).join('')}</div></section>`:''}
+function matchLists(list,skipLive){
+  const live=skipLive?[]:list.filter(e=>e.state==='in');
   const done=list.filter(e=>e.state==='post').reverse();
   const up=list.filter(e=>e.state==='pre');
   let h='';
@@ -773,8 +775,8 @@ function render(){
   else if(view==='mine'){
     h=follow.length?teamsBrief()+matchLists(events.filter(isFav)):'<p class="empty">You’re not following any teams yet. Use “Follow teams” above.</p>';
   }else{
-    h=`<div class="lead"><div class="lcol">${brief()||'<section class="brief"><h2>Catch up in 30 seconds</h2><p>Quiet week. Nothing big to report.</p></section>'}${teamsBrief()}</div><section class="ltab"><h2>League table</h2>${tableHTML()}</section></div>`;
-    h+=matchLists(events);
+    h=`<div class="lead"><div class="lcol">${brief()||'<section class="brief"><h2>Catch up in 30 seconds</h2><p>Quiet week. Nothing big to report.</p></section>'}${liveHTML(events)}${teamsBrief()}</div><section class="ltab"><h2>League table</h2>${tableHTML()}</section></div>`;
+    h+=matchLists(events,true);
     h+=`<section><h2>In the news</h2>${news.length?newsHTML(news):'<p class="empty">No stories right now.</p>'}</section>`;
   }
   $('main').innerHTML=h;
