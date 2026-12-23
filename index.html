@@ -123,6 +123,19 @@ td.p{font-weight:800}
 .ctabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
 .ctab{border:2px solid #2b2420;background:var(--cream);color:#2b2420;border-radius:var(--rs);padding:8px 14px;min-height:44px;font:400 15px Questrial,sans-serif;text-transform:uppercase;letter-spacing:.04em;box-shadow:3px 3px 0 #2b2420}
 .ctab[aria-pressed=true]{background:var(--gold)}
+.ctab-add{background:transparent;color:inherit;border-style:dashed;box-shadow:none}
+.sq-sum{margin:0 0 10px;color:var(--mute)}
+.sq-pos h4{font:400 20px prohibition,"Big Shoulders Display",sans-serif;text-transform:uppercase;letter-spacing:.03em;margin:16px 0 8px;display:flex;align-items:baseline;gap:8px;border-bottom:2px solid currentColor;padding-bottom:4px}
+.sq-pos h4 small{font:13px Questrial,sans-serif;color:var(--mute)}
+.squad{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px}
+.squad li{display:flex;gap:12px;align-items:center;background:var(--bg);border-radius:var(--rs);padding:8px 12px 8px 8px;border-left:5px solid var(--cc,var(--red))}
+.sq-n{flex:none;width:46px;height:46px;display:grid;place-items:center;border-radius:10px;background:var(--cc,var(--red));color:var(--ccf,#fff);font:900 italic 22px Kanit,sans-serif}
+.sq-b{min-width:0;display:grid;gap:1px}
+.sq-b b{font:700 16px/1.2 Questrial,sans-serif;overflow-wrap:anywhere}
+.sq-b small{font:13px Questrial,sans-serif;color:var(--mute)}
+.sq-hurt{justify-self:start;font:700 11px Questrial,sans-serif;text-transform:uppercase;letter-spacing:.06em;background:var(--red);color:#fff;border-radius:999px;padding:2px 8px;margin-top:3px}
+.sq-sum .sq-hurt{margin:0 2px}
+.sq-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .ctab:focus-visible{outline:3px solid var(--cream);outline-offset:2px}
 .ars-head .kick{font:400 28px/1 Yellowtail,cursive;margin:0}
 .ars-head h2{font:700 clamp(36px,6vw,56px)/1 "itc-avant-garde-gothic-pro",Questrial,sans-serif;margin:4px 0 6px;text-transform:none;letter-spacing:-.02em;text-shadow:3px 3px 0 #2b2420}
@@ -441,7 +454,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safe=u=>/^https:\/\//.test(u||'')?u:'';
 // Bump on every release, and add a matching entry to versions/index.html
-const BUILD={n:18,date:'2026-12-23'};
+const BUILD={n:19,date:'2026-12-23'};
 const KEY='pl-dash-follow';
 let follow=[];try{follow=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(follow))}catch(e){}};
@@ -814,7 +827,7 @@ function teamsBrief(){
       ${nxtHTML}
       ${mood?`<p class="mood">${mood}</p>`:''}
       ${head?`<a class="hd" href="${esc(head.web)}" target="_blank" rel="noopener">${esc(head.h)}</a>`:''}
-      ${CLUBS[id]?`<button class="go" data-goclub="${esc(id)}">Club history and lingo</button>`:''}
+      <button class="go" data-goclub="${esc(id)}">${CLUBS[id]?'Club history, squad and lingo':'Club page and squad'}</button>
     </article>`;
   }).join('');
   return `<section class="tbs"><h2>Your teams</h2><div class="tbg">${cards}</div></section>`;
@@ -983,13 +996,28 @@ const CLUBS={
 const CLUB_ORDER=['359','367','363','364'];
 let clubSel='359',clubData={};
 try{clubSel=localStorage.getItem(KEY+'-club')||'359'}catch(e){}
-if(!CLUBS[clubSel])clubSel='359';
+const clubLoading=new Set();
+const POS=[['Goalkeeper','Goalkeepers'],['Defender','Defenders'],['Midfielder','Midfielders'],['Forward','Forwards']];
 async function loadClub(id){
-  const [sc,nw]=await Promise.all([getJSON(API+'teams/'+id+'/schedule').catch(()=>null),getJSON(API+'news?team='+id).catch(()=>null)]);
-  clubData[id]={sched:sc?(sc.events||[]).map(parse):[],news:nw?(nw.articles||[]).map(a=>({h:a.headline,d:a.description,web:safe(a.links?.web?.href),img:safe(a.images?.[0]?.url)})).filter(a=>a.web):[]};
+  clubLoading.add(id);
+  const [sc,nw,ro]=await Promise.all([getJSON(API+'teams/'+id+'/schedule').catch(()=>null),getJSON(API+'news?team='+id).catch(()=>null),getJSON(API+'teams/'+id+'/roster').catch(()=>null)]);
+  clubLoading.delete(id);
+  const squad=ro?(ro.athletes||[]).map(a=>({name:a.displayName||a.fullName||'',jersey:a.jersey||'',age:a.age||'',nat:a.citizenship||a.flag?.alt||'',pos:a.position?.displayName||'',hurt:(a.injuries||[])[0]?.status||(a.injuries||[])[0]?.type?.description||''})).filter(a=>a.name):null;
+  clubData[id]={squad,sched:sc?(sc.events||[]).map(parse):[],news:nw?(nw.articles||[]).map(a=>({h:a.headline,d:a.description,web:safe(a.links?.web?.href),img:safe(a.images?.[0]?.url)})).filter(a=>a.web):[]};
+}
+function squadHTML(id,sq){
+  if(!sq)return clubLoading.has(id)?'<p class="empty">Loading the squad…</p>':'<p class="empty">The squad list isn’t available right now. Try Refresh in a moment.</p>';
+  const num=x=>x.jersey===''?999:+x.jersey;
+  const groups=POS.map(([k,l])=>[l,sq.filter(p=>p.pos===k)]);
+  const other=sq.filter(p=>!POS.some(([k])=>k===p.pos));if(other.length)groups.push(['Others',other]);
+  return `<p class="sq-sum">${sq.length} players in the first-team squad.${sq.some(p=>p.hurt)?` <span class="sq-hurt">Injured</span> marks anyone currently out or doubtful.`:''}</p>`+groups.filter(g=>g[1].length).map(([l,ps])=>`<div class="sq-pos"><h4>${l}<small>${ps.length}</small></h4><ul class="squad">${ps.sort((a,b)=>num(a)-num(b)).map(p=>`<li><span class="sq-n" aria-hidden="true">${esc(p.jersey)||'–'}</span><span class="sq-b"><b>${esc(p.name)}</b><small>${p.jersey?`<span class="sq-sr">Shirt number ${esc(p.jersey)}, </span>`:''}${p.age?`Age ${esc(p.age)} · `:''}${esc(p.nat)}</small>${p.hurt?`<span class="sq-hurt">${esc(p.hurt)}</span>`:''}</span></li>`).join('')}</ul></div>`).join('');
 }
 function club(){
-  const id=clubSel,C=CLUBS[id],cd=clubData[id]||{sched:[],news:[]};
+  if(!follow.length)return `<section class="ars" id="arsenal"><div class="ars-head"><p class="kick">your clubs</p><h2>Pick a team to fill this page</h2><p>The Clubs page shows the teams you follow, with their squad, form and news. Choose one or more teams to get started.</p><button class="ctab" data-edit>Choose teams</button></div></section>`;
+  if(!follow.includes(clubSel))clubSel=follow[0];
+  const id=clubSel,C=CLUBS[id],cd=clubData[id]||{squad:null,sched:[],news:[]};
+  if(!clubData[id]&&!clubLoading.has(id))loadClub(id).then(()=>{if(view==='clubs'&&clubSel===id){const y=scrollY;render();scrollTo(0,y)}});
+  const cname=C?.name||nm(id)||'This club';
   const t=table.find(x=>x.id===id);
   const played=(cd.sched.length?cd.sched:events.filter(e=>e.home.id===id||e.away.id===id)).filter(e=>e.state==='post').sort((a,b)=>a.date-b.date);
   const res=e=>{const us=e.home.id===id?e.home:e.away,them=us===e.home?e.away:e.home;const r=+us.score>+them.score?'W':+us.score<+them.score?'L':'D';return{r,us,them,home:us===e.home}};
@@ -1007,24 +1035,29 @@ function club(){
   if(nxt){const them=nxt.home.id===id?nxt.away:nxt.home;lines.push(`<b>Next game:</b> ${nxt.home.id===id?'home to':'away at'} ${esc(them.name)}, ${esc(nxt.date.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'}))} at ${esc(fmtTime(nxt.date))}.`)}
   const say=[];
   if(last){const x=res(last);say.push(x.r==='W'?'“Good win at the weekend. Things looking up?”':x.r==='L'?'“Bad result, that. What went wrong?”':'“A draw. Happy with a point, or two dropped?”')}
-  if(t&&t.rank===1)say.push(`“Can anyone actually stop ${esc(C.name)} this year?”`);
-  say.push(...C.say);
-  const tabs=CLUB_ORDER.map(k=>`<button class="ctab" data-club="${k}" aria-pressed="${k===id}">${esc(CLUBS[k].name)}</button>`).join('');
+  if(t&&t.rank===1)say.push(`“Can anyone actually stop ${esc(cname)} this year?”`);
+  if(t&&t.rank>=18)say.push('“Do you reckon they’ll stay up?”');
+  say.push(...(C?C.say:['“Who’s been their best player this season?”','“Are you going to the next home game?”']));
+  const tabs=follow.map(k=>`<button class="ctab" data-club="${esc(k)}" aria-pressed="${k===id}">${esc(CLUBS[k]?.name||nm(k)||'Team')}</button>`).join('');
+  const intro=C?C.intro:(t?`One of the 20 clubs in this season’s Premier League, currently ${ord(t.rank)} in the table. Below: how they’re doing, who plays for them and the latest news.`:'One of the 20 clubs in this season’s Premier League.');
+  const sq=cd.squad,tc=teamCol(id),sqc=lum(hex2(tc[0])||[0,0,0])>.6?[tc[1],tc[0]]:[tc[0],tc[1]];
   return `<section class="ars" id="arsenal">
-  <div class="ars-head" style="--cc:${teamCol(id)[0]};--ccf:${teamCol(id)[1]}">${(C.intro.match(/Founded (\d{4})/)||[])[1]?`<p class="yr-big" aria-hidden="true">${C.intro.match(/Founded (\d{4})/)[1]}</p>`:''}${player('cheer',kitFor(id),{v:+id%4})}<div class="ctabs" role="group" aria-label="Choose a club">${tabs}</div><p class="kick">${C.kick}</p><h2>${C.title}</h2><p>${C.intro}</p></div>
+  <div class="ars-head" style="--cc:${teamCol(id)[0]};--ccf:${teamCol(id)[1]}">${(intro.match(/Founded (\d{4})/)||[])[1]?`<p class="yr-big" aria-hidden="true">${intro.match(/Founded (\d{4})/)[1]}</p>`:''}${player('cheer',kitFor(id),{v:+id%4})}<div class="ctabs" role="group" aria-label="Your clubs">${tabs}<button class="ctab ctab-add" data-edit aria-label="Change which teams you follow">+ Teams</button></div><p class="kick">${C?C.kick:'your club'}</p><h2>${C?C.title:esc(cname)}</h2><p>${intro}</p></div>
   <div class="ars-now"><div><h3>Right now</h3><ul>${lines.map(l=>`<li>${l}</li>`).join('')||'<li>Live info loads with the scores.</li>'}</ul>
    ${form.length?`<p class="form">Last ${form.length} league games: ${form.map(x=>`<span class="f${x.r}" title="${esc(x.us.score)}–${esc(x.them.score)} v ${esc(x.them.name)}">${x.r}</span>`).join('')}</p>`:''}</div>
-   <div><h3>Say this to a ${C.fan} today</h3><ul>${say.map(l=>`<li>${l}</li>`).join('')}</ul></div></div>
+   <div><h3>Say this to a ${C?C.fan:esc(cname)+' fan'} today</h3><ul>${say.map(l=>`<li>${l}</li>`).join('')}</ul></div></div>
+  <h3 class="ah" id="squad">The squad</h3>
+  <div class="sqwrap" style="--cc:${sqc[0]};--ccf:${sqc[1]}">${squadHTML(id,sq)}</div>
   ${STADIUMS[id]?`<h3 class="ah">Home ground</h3>${stadiumBlock(id,STADIUMS[id].col)}`:''}
-  <h3 class="ah">The story so far</h3>
+  ${C?`<h3 class="ah">The story so far</h3>
   <ol class="eras">${C.eras.map(([y,h,d])=>`<li><span class="yr">${y}</span><b>${h}</b><p>${d}</p></li>`).join('')}</ol>
   <h3 class="ah">Trophy cabinet</h3>
   <div class="troph">${C.trophies.map(([n,l,d])=>`<div><span class="n">${n}</span><b>${l}</b><small>${d}</small></div>`).join('')}</div>
   <h3 class="ah">Legends to know</h3>
   <div class="legends">${C.legends.map(([n,r,d])=>`<div><b>${n}</b><small>${r}</small><p>${d}</p></div>`).join('')}</div>
   <h3 class="ah">${esc(C.name)} words</h3>
-  <dl class="lingo">${C.lingo.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>
-  ${cd.news.length?`<h3 class="ah">Latest ${esc(C.name)} news</h3><div class="news">${cd.news.map(a=>`<a href="${esc(a.web)}" target="_blank" rel="noopener">${a.img?`<img data-src="${esc(a.img)}" alt="" loading="lazy">`:'<span></span>'}<span><b>${esc(a.h)}</b><small>${esc(a.d)}</small></span></a>`).join('')}</div>`:''}
+  <dl class="lingo">${C.lingo.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`:''}
+  ${cd.news.length?`<h3 class="ah">Latest ${esc(cname)} news</h3><div class="news">${cd.news.map(a=>`<a href="${esc(a.web)}" target="_blank" rel="noopener">${a.img?`<img data-src="${esc(a.img)}" alt="" loading="lazy">`:'<span></span>'}<span><b>${esc(a.h)}</b><small>${esc(a.d)}</small></span></a>`).join('')}</div>`:''}
   </section>`;
 }
 const RULES=[
@@ -1223,7 +1256,7 @@ const openClub=id=>{clubSel=id;try{localStorage.setItem(KEY+'-club',id)}catch(e)
 window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{if(events.length)render()});
 addEventListener('hashchange',()=>{const v=viewFromHash();if(v!==view){view=v;render()}});
 $('refresh').onclick=load;
-$('main').onclick=ev=>{const rp=ev.target.closest('.replay');if(rp){const sv=rp.closest('.ranim')?.querySelector('svg');try{sv.setCurrentTime(0);sv.unpauseAnimations()}catch(e){}return}const jp=ev.target.closest('[data-jump]');if(jp){ev.preventDefault();document.getElementById(jp.dataset.jump)?.scrollIntoView({behavior:'smooth'});return}const gc=ev.target.closest('[data-goclub]');if(gc){if(CLUBS[gc.dataset.goclub])openClub(gc.dataset.goclub);return}const ct=ev.target.closest('.ctab');if(ct){clubSel=ct.dataset.club;try{localStorage.setItem(KEY+'-club',clubSel)}catch(e){};const y=scrollY;const go=()=>{render();scrollTo(0,y)};if(clubData[clubSel])go();else{render();scrollTo(0,y);loadClub(clubSel).then(go)}return}const b=ev.target.closest('.hl');if(b)openVideos(b.dataset.ev);const m=ev.target.closest('.more');if(m){const k=m.dataset.k,l=k==='pivot'?window.__piv:TALK[k].l,el=$('ln-'+k),cur=el.textContent;let n;do{n='“'+pick(l)+'”'}while(n===cur&&l.length>1);el.textContent=n}};
+$('main').onclick=ev=>{const rp=ev.target.closest('.replay');if(rp){const sv=rp.closest('.ranim')?.querySelector('svg');try{sv.setCurrentTime(0);sv.unpauseAnimations()}catch(e){}return}const jp=ev.target.closest('[data-jump]');if(jp){ev.preventDefault();document.getElementById(jp.dataset.jump)?.scrollIntoView({behavior:'smooth'});return}const gc=ev.target.closest('[data-goclub]');if(gc){openClub(gc.dataset.goclub);return}if(ev.target.closest('[data-edit]')){$('tq').value='';renderPicks();$('pickdlg').showModal();$('tq').focus();return}const ct=ev.target.closest('.ctab');if(ct){clubSel=ct.dataset.club;try{localStorage.setItem(KEY+'-club',clubSel)}catch(e){};const y=scrollY;const go=()=>{render();scrollTo(0,y)};if(clubData[clubSel])go();else{render();scrollTo(0,y);loadClub(clubSel).then(go)}return}const b=ev.target.closest('.hl');if(b)openVideos(b.dataset.ev);const m=ev.target.closest('.more');if(m){const k=m.dataset.k,l=k==='pivot'?window.__piv:TALK[k].l,el=$('ln-'+k),cur=el.textContent;let n;do{n='“'+pick(l)+'”'}while(n===cur&&l.length>1);el.textContent=n}};
 $('mine').onclick=ev=>{
   if(ev.target.closest('#addt')){$('tq').value='';renderPicks();$('pickdlg').showModal();$('tq').focus();return}
   if(ev.target.closest('.chip'))setTab(true);
